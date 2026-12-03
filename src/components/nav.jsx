@@ -43,10 +43,10 @@ const Navs = () => {
             <NavLink className="nav-link" to="/">
               الرئيسية 
             </NavLink>
-            <NavLink className="nav-link" to="/cars">
+            <NavLink className="nav-link" to="/legislations">
               تشريعات
             </NavLink>
-            <NavLink className="nav-link" to="/accessories">
+            <NavLink className="nav-link" to="/principles-judgments">
               مبادئ و أحكام
             </NavLink>
             {/* <NavLink className="nav-link" to="/schools">

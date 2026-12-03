@@ -35,7 +35,7 @@ export default function LoginCarsShop() {
         } else {
           setAuthToken(res.data.token)
           console.log(res.data.id);
-          navigate(`/dashboard`);
+          navigate(`/add-file`);
         }
       })
       .catch((err) => {

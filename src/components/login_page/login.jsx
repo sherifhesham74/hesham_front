@@ -35,7 +35,7 @@ export default function Login() {
         } else {
           setAuthToken(res.data.token);
           console.log(res.data);
-          navigate("/dashboard");
+          navigate("/add-file");
           window.location.reload();
         }
       })

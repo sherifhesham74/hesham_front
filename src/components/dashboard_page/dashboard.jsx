@@ -80,7 +80,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -90,11 +90,14 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة مذكرات النقض");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
-    alert("تم اضافة الملف الي صفحة مذكرات النقض");
+
     // window.location.reloade();
     // }
   };
@@ -107,7 +110,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
     console.log(formValue);
     api
@@ -116,11 +119,14 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة احكام النقض");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
-    alert("تم اضافة الملف الي صفحة احكام النقض");
+
   };
   /** الحفظ*/
   const formSubissionHandler3 = (event) => {
@@ -132,7 +138,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -142,12 +148,15 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة الحفظ");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
     // navigate();
-    alert("تم اضافة الملف الي صفحة الحفظ");
+
   };
   /**  سجل القضايا */
   const formSubissionHandler4 = (event) => {
@@ -159,7 +168,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -169,12 +178,15 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة سجل القضايا");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
     // navigate();
-    alert("تم اضافة الملف الي صفحة سجل القضايا");
+
   };
   /**  جدول الجلسات*/
   const formSubissionHandler5 = (event) => {
@@ -186,7 +198,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -196,12 +208,15 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة جدول الجلسات");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
     // navigate();
-    alert("تم اضافة الملف الي صفحة جدول الجلسات");
+
   };
   /** سجل الموكلين */
   const formSubissionHandler6 = (event) => {
@@ -213,7 +228,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -223,12 +238,15 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة سجل الموكلين");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
     // navigate();
-    alert("تم اضافة الملف الي صفحة سجل الموكلين");
+
   };
   /** سجل التوكيلات */
   const formSubissionHandler7 = (event) => {
@@ -240,7 +258,7 @@ export default function Dashboard() {
     formData.append("motor", formValue.motor);
     formData.append("color", formValue.color);
     formData.append("price", formValue.price);
-    formData.append("owner", formValue.owner);
+    if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
 
     console.log(formValue);
@@ -250,33 +268,36 @@ export default function Dashboard() {
           "Content-Type": "multipart/form-data",
         },
       })
-      .then((res) => {})
+      .then(() => {
+        alert("تم اضافة الملف الي صفحة سجل التوكيلات");
+      })
       .catch((err) => {
         console.log(err);
+        alert("تعذر حفظ الملف - تأكد من اتصال قاعدة البيانات وحاول مرة أخرى");
       });
     // navigate();
-    alert("تم اضافة الملف الي صفحة سجل التوكيلات");
+
   };
   const addCar = () => {
-    navigate(`/admin3`);
+    navigate(`/archive`);
   };
   const addCar1 = () => {
-    navigate(`/admin2`);
+    navigate(`/cassation-judgments`);
   };
   const addCar2 = () => {
-    navigate(`/admin`);
+    navigate(`/cassation-memos`);
   };
   const addCar3 = () => {
-    navigate(`/admin4`);
+    navigate(`/cases-register`);
   };
   const addCar5 = () => {
-    navigate(`/admin7`);
+    navigate(`/powers-of-attorney`);
   };
   const addCar4 = () => {
-    navigate(`/admin6`);
+    navigate(`/clients-register`);
   };
   const addCar6 = () => {
-    navigate(`/admin5`);
+    navigate(`/hearings-schedule`);
   };
   return (
     <div>

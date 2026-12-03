@@ -1,7 +1,7 @@
 import Card from "react-bootstrap/Card";
 import React, { useEffect, useState } from "react";
 import "../../css/dashboard_page/admin.css";
-import api from "../../api";
+import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
@@ -16,14 +16,20 @@ export function Admin6() {
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
+  let [dbConnected, setDbConnected] = useState(null); // null = unknown yet
   // const filteredCars = newcars.filter((car) => {
   //   return car.owner._id === id;
   // });
   useEffect(() => {
+    // DB status for the visible banner below.
+    api
+      .get("/api/health")
+      .then((res) => setDbConnected(res.data && res.data.db === "connected"))
+      .catch(() => setDbConnected(false));
     api
       .get(baseURL2)
       .then((response) => {
-        setnewcars(response.data);
+        setnewcars(Array.isArray(response.data) ? response.data : []);
         console.log(response.data);
         // console.log(response.data[0].image[0]);
       })
@@ -38,7 +44,7 @@ export function Admin6() {
   }, [newcars, usedcars]);
 
   const addCar = () => {
-    navigate(`/dashboard/${id}`);
+    navigate(id ? `/add-file/${id}` : "/add-file");
   };
 
   const deleteCar = (carId) => {
@@ -66,11 +72,27 @@ export function Admin6() {
 
   // const editCar = (carId) => {};
 
-  let filteredCars = cars.filter(
-    (car) =>
-    
-      car.color.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const query = searchQuery.trim().toLowerCase();
+  let filteredCars = cars.filter((car) => {
+    const ownerId =
+      car.owner && typeof car.owner === "object" ? car.owner._id : car.owner;
+    if (id && ownerId !== id) return false;
+    if (!query) return true;
+    const haystack = [
+      car.name,
+      car.model,
+      car.color,
+      car.shopName,
+      car.owner && typeof car.owner === "object"
+        ? car.owner.shopName || car.owner.name
+        : "",
+      car.price ? String(car.price) : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(query);
+  });
 
   return (
     <section>
@@ -96,6 +118,12 @@ export function Admin6() {
                 {/* </div> */}
               </div>
             </div>
+            {dbConnected === false && (
+              <h2>
+                قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
+                وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
+              </h2>
+            )}
             <div className="search-bar">
               <input
                 type="text"
@@ -104,7 +132,7 @@ export function Admin6() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            {filteredCars !== [] && (
+            {filteredCars.length > 0 && (
               <table class="table-fill mb-5">
                 <thead>
                   <tr class="table-r">
@@ -123,13 +151,13 @@ export function Admin6() {
                       <tr class="center-align car-row">
                         <td className="table-info">
                           {/* <img src={`${car.image[0]}`} /> */}
-                           <a className="mo" href={car.image} target={"_blank"}  > Download  </a>
+                           <a className="mo" href={resolveImage(car.image)} target={"_blank"}  > Download  </a>
                         </td>
                         <td className="table-info text-center">
                           <strong className="car-var"> {car.price} </strong>
                         </td>
                         <td className="table-info text-center">
-                          <strong className="car-var">{car.color} </strong>
+                          <strong className="car-var">{car.color || "—"} </strong>
                         </td>
                         <td className="table-info text-center">
                           {/* <button
@@ -154,7 +182,7 @@ export function Admin6() {
                 </tbody>
               </table>
             )}
-            {filteredCars === [] && <h2>You have no cars</h2>}
+            {filteredCars.length === 0 && (<h2>{searchQuery ? "لا توجد نتائج مطابقة لبحثك" : "لا يوجد موكلون بعد"}</h2>)}
           </div>
         </div>
       </div>

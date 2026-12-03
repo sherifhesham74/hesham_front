@@ -37,7 +37,7 @@ export default function Carshop() {
   console.log(filteredCars);
   let navigate = useNavigate();
   const sliderClick = (shopId) => {
-    navigate(`/cardetails/${shopId}`);
+    navigate(`/legislation/${shopId}`);
   };
   return (
     <div className="kk">

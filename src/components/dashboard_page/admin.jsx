@@ -1,77 +1,101 @@
 import Card from "react-bootstrap/Card";
 import React, { useEffect, useState } from "react";
 import "../../css/dashboard_page/admin.css";
-import api from "../../api";
+import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-
 
 /** مذكرات النقض */
 export function Admin() {
   let baseURL = "/newcars";
   let baseURL1 = "/usedcars";
-  let [newcars, setnewcars] = useState([]);
-  let [usedcars, setusedcars] = useState([]);
   let [cars, setcars] = useState([]);
+  let [loading, setLoading] = useState(true);
+  let [loadError, setLoadError] = useState("");
+  let [dbConnected, setDbConnected] = useState(null); // null = unknown yet
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
 
-  // const filteredCars = newcars.filter((car) => {
-  //   return car.owner._id === id;
-  // });
+  // Fetch BOTH sources: مذكرات النقض are stored in /newcars and /usedcars.
+  // Previously only /newcars was fetched, so memos saved as "used" never appeared.
   useEffect(() => {
+    setLoading(true);
+    setLoadError("");
+    // DB status for the visible banner below.
     api
-      .get(baseURL)
-      .then((response) => {
-        setnewcars(response.data);
-        console.log(response.data);
-        // console.log(response.data[0].image[0]);
+      .get("/api/health")
+      .then((res) => setDbConnected(res.data && res.data.db === "connected"))
+      .catch(() => setDbConnected(false));
+    Promise.allSettled([api.get(baseURL), api.get(baseURL1)])
+      .then(([newRes, usedRes]) => {
+        const newCars =
+          newRes.status === "fulfilled" && Array.isArray(newRes.value.data)
+            ? newRes.value.data
+            : [];
+        const usedCars =
+          usedRes.status === "fulfilled" && Array.isArray(usedRes.value.data)
+            ? usedRes.value.data
+            : [];
+        if (newRes.status === "rejected" && usedRes.status === "rejected") {
+          setLoadError(
+            "تعذر تحميل المذكرات - تأكد من الاتصال بقاعدة البيانات"
+          );
+        }
+        setcars([...newCars, ...usedCars]);
       })
-      .catch((error) => {
-        console.log(error);
-      });
-  
+      .catch(() => {
+        setLoadError("تعذر تحميل المذكرات - تأكد من الاتصال بقاعدة البيانات");
+      })
+      .finally(() => setLoading(false));
   }, []);
-  useEffect(() => {
-    let x = [...newcars, ...usedcars];
-    setcars(x);
-  }, [newcars, usedcars]);
 
   const addCar = () => {
-    navigate(`/dashboard/${id}`);
+    // /admin has no :id, so /dashboard/${id} used to become /dashboard/undefined.
+    navigate(id ? `/add-file/${id}` : "/add-file");
   };
 
   const deleteCar = (carId) => {
-    api
-      .delete(`${baseURL}/${carId}`)
-      .then((res) => {})
-      .catch((err) => {
-        console.log(err);
-      });
-
-    api
-      .delete(`${baseURL1}/${carId}`)
-      .then((res) => {})
-      .catch((err) => {
-        console.log(err);
-      });
-
-    const restCars = cars.filter((car) => {
-      return car._id !== carId;
+    Promise.allSettled([
+      api.delete(`${baseURL}/${carId}`),
+      api.delete(`${baseURL1}/${carId}`),
+    ]).then(() => {
+      setcars((prev) => prev.filter((car) => car._id !== carId));
     });
-
-    setcars(restCars);
-    window.location.reload();
   };
 
-  // const editCar = (carId) => {};
+  const formatDate = (value) => {
+    if (!value) return "—";
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString("ar-EG");
+    return String(value);
+  };
 
-  let filteredCars = cars.filter(
-    (car) =>
-      car.owner?._id === id &&
-      car.color.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Show ALL memos when there is no :id in the route (plain /admin).
+  // Previously the filter required car.owner._id === undefined, which is
+  // never true, so the table was always empty.
+  const query = searchQuery.trim().toLowerCase();
+  let filteredCars = cars.filter((car) => {
+    const ownerId =
+      car.owner && typeof car.owner === "object" ? car.owner._id : car.owner;
+    if (id && ownerId !== id) return false;
+    if (!query) return true;
+    const haystack = [
+      car.name,
+      car.model,
+      car.color,
+      car.shopName,
+      car.owner && typeof car.owner === "object"
+        ? car.owner.shopName || car.owner.name
+        : "",
+      car.price ? String(car.price) : "",
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(query);
+  });
+
   return (
     <section>
       <div class="container-xl">
@@ -86,14 +110,11 @@ export function Admin() {
                         مذكرات النقض
                       </b>
                     </h4>
-                  
                   </div>
                 </div>
-                {/* <div class="col-sm-2"> */}
                 <button class="button addd-btn" onClick={addCar}>
                   <strong> اضافة ملف جديد </strong>
                 </button>
-                {/* </div> */}
               </div>
             </div>
             <div className="search-bar">
@@ -104,41 +125,45 @@ export function Admin() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            {filteredCars !== [] && (
+            {dbConnected === false && (
+              <h2>
+                قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
+                وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
+              </h2>
+            )}
+            {loading && <h2>جاري تحميل المذكرات...</h2>}
+            {!loading && loadError && <h2>{loadError}</h2>}
+            {!loading && !loadError && filteredCars.length > 0 && (
               <table class="table-fill mb-5">
                 <thead>
                   <tr class="table-r">
                     <th className="wwww">تحميل الملف</th>
-                    {/* <th className="wwww">MODEL</th> */}
-                    {/* <th className="wwww">TRANSMISSION</th> */}
                     <th className="wwww">التاريخ</th>
-                    {/* <th className="wwww">MOTOR</th> */}
                     <th className="wwww">الحالة</th>
                     <th className="wwww">حذف</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCars.map((car) => {
+                    const fileUrl = resolveImage(car.image);
                     return (
-                      <tr class="center-align car-row">
+                      <tr class="center-align car-row" key={car._id}>
                         <td className="table-info">
-                          {/* <img src={`${car.image[0]}`} /> */}
-                          <a className="mo" href={car.image} target={"_blank"}  > Download  </a>
+                          {fileUrl ? (
+                            <a className="mo" href={fileUrl} target={"_blank"} rel="noreferrer">
+                              Download
+                            </a>
+                          ) : (
+                            "—"
+                          )}
                         </td>
                         <td className="table-info text-center">
-                          <strong className="car-var"> {car.price} </strong>
+                          <strong className="car-var">{formatDate(car.price)}</strong>
                         </td>
                         <td className="table-info text-center">
-                          <strong className="car-var">{car.color} </strong>
+                          <strong className="car-var">{car.color || "—"}</strong>
                         </td>
                         <td className="table-info text-center">
-                          {/* <button
-                            type="button"
-                            class="btn"
-                            onClick={() => editCar(car._id)}
-                          >
-                            <i class="fa fa-edit edit"></i>
-                          </button> */}
                           <br />
                           <button
                             class="button cancel-btn"
@@ -146,7 +171,6 @@ export function Admin() {
                           >
                             <h4> حذف </h4>
                           </button>
-                          
                         </td>
                       </tr>
                     );
@@ -154,7 +178,13 @@ export function Admin() {
                 </tbody>
               </table>
             )}
-            {filteredCars === [] && <h2>You have no cars</h2>}
+            {!loading && !loadError && filteredCars.length === 0 && (
+              <h2>
+                {searchQuery
+                  ? "لا توجد نتائج مطابقة لبحثك"
+                  : "لا توجد مذكرات نقض بعد"}
+              </h2>
+            )}
           </div>
         </div>
       </div>

@@ -20,7 +20,7 @@ export function Cards() {
   console.log(cars);
   let navigate = useNavigate();
   const sliderClick = (shopId) => {
-    navigate(`/cardetails/${shopId}`);
+    navigate(`/legislation/${shopId}`);
   };
   const shopClick = (shopId) => {
     window.open(`/carshop/${shopId}`);

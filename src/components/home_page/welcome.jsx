@@ -31,8 +31,8 @@ export default function Welcome() {
                   blanditiis praesentium voluptatum deleniti atque.
                 </p>
               </div>
-              <Link to="/cars" className="text-decoration-none">
-                <button href="/cars" className="button-5">
+              <Link to="/legislations" className="text-decoration-none">
+                <button href="/legislations" className="button-5">
                   VIEW LISTING
                 </button>
               </Link>
@@ -53,8 +53,8 @@ export default function Welcome() {
                   blanditiis praesentium voluptatum deleniti atque.
                 </p>
               </div>
-              <Link to="/cars" className="text-decoration-none">
-                <button href="/cars" className="button-5">
+              <Link to="/legislations" className="text-decoration-none">
+                <button href="/legislations" className="button-5">
                   VIEW LISTING
                 </button>
               </Link>

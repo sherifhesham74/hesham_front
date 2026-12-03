@@ -20,7 +20,7 @@ export default function Servives() {
               Corporis, nisi.
             </p>
             <button className="button-5">
-              <Link className="nav-link" to="/accessories">
+              <Link className="nav-link" to="/principles-judgments">
                 مبادئ وأحكام
               </Link>
             </button>
@@ -36,7 +36,7 @@ export default function Servives() {
               Corporis, nisi.
             </p>
             <button className="button-5">
-              <Link className="nav-link" to="/cars">
+              <Link className="nav-link" to="/legislations">
                 التشريعات
               </Link>
             </button>

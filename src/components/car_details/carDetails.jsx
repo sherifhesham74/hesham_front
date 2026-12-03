@@ -62,7 +62,7 @@ export default function CarDetails() {
   let navigate = useNavigate();
 
   const sliderClick = (shopId) => {
-    window.open(`/cardetails/${shopId}`);
+    window.open(`/legislation/${shopId}`);
   };
   const shopClick = (shopId) => {
     window.open(`/carshop/${shopId}`);
