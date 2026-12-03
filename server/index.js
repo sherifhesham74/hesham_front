@@ -165,7 +165,12 @@ if (!MONGO_URI) {
     .catch((err) => console.error("[db] connection failed:", err.message));
 }
 
-app.listen(PORT, (err) => {
-  if (err) return console.error(err);
-  console.log(`server started at port ${PORT}`);
-});
+// Export the app for serverless (Vercel) use, and only listen when run
+// directly (Render / local `node server/index.js`).
+module.exports = app;
+if (require.main === module) {
+  app.listen(PORT, (err) => {
+    if (err) return console.error(err);
+    console.log(`server started at port ${PORT}`);
+  });
+}

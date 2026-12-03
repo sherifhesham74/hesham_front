@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm install --prefix server && CI=false react-scripts build",
+  "outputDirectory": "build",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessShops|accessories|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads)/:path*",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessories|accessShops|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads)",
+      "destination": "/api/index"
+    },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
