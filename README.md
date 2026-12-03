@@ -1,65 +1,70 @@
-# Hesham Sultan — مشروع موحّد (Frontend + Backend في خدمة واحدة على Render)
+# Getting Started with Create React App
 
-# Hesham Sultan — merged project (React frontend + Express/Mongoose API in one Render service)
+This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
-## البنية / Structure
+## Available Scripts
 
-```
-hesham-merged/
-├── client/            # React 18 (Create React App) — الواجهة
-│   ├── public/
-│   ├── src/
-│   │   ├── api.js     # axios instance + resolveImage() — baseURL من REACT_APP_API_URL أو "" (same-origin)
-│   │   ├── App.js     # Stripe يُفعَّل فقط عند وجود REACT_APP_STRIPE_KEY
-│   │   └── components/
-│   └── .env.example
-├── server/            # Express 4 + Mongoose — الـ API
-│   ├── index.js       # نقطة الدخول: /api/health + كل المسارات القديمة + خدمة client/build
-│   ├── config/cloudinary.js   # إعدادات Cloudinary من متغيرات البيئة فقط
-│   ├── utils/imageUpload.js   # resolveImage(): ملف FormData / base64 / رابط جاهز
-│   ├── routes/        # users, admins, carsshops, newcars, newwcars, usedcars,
-│   │                  # useddcars, schools, maintains, accessShops, accessories
-│   ├── models/ controllers/ middleware/   # multer -> server/uploads
-│   └── uploads/.gitkeep
-├── package.json       # scripts: build / start / dev / install-all
-├── render.yaml        # خدمة ويب واحدة على Render
-├── .env.example       # كل المتغيرات المطلوبة (بدون أي أسرار حقيقية)
-└── MERGE_REPORT.md    # تقرير الدمج الكامل: ما تم تغييره وما بقي عليك
-```
+In the project directory, you can run:
 
-## التشغيل محليًا / Run locally
+### `npm start`
 
-```bash
-npm run install-all   # تثبيت اعتماديات server + client
-npm run dev           # server على 5000 + client على 3000 (proxy إلى 5000)
-# أو للإنتاج محليًا:
-npm run build         # يبني client/build
-npm start             # node server/index.js — يخدم الـ API والواجهة معًا
-```
+Runs the app in the development mode.\
+Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
 
-الـ API يعمل بدون قاعدة بيانات (يبدأ ويرد على `/api/health` بـ `db: disconnected`)،
-لكن مسارات البيانات ترجع خطأ حتى تضبط `MONGO_URI`.
+The page will reload when you make changes.\
+You may also see any lint errors in the console.
 
-## النشر على Render / Deploy on Render
+### `npm test`
 
-1. ارفع هذا المجلد إلى GitHub (تأكد أن `.env` و `node_modules/` و `client/build/` غير مرفوعة).
-2. في Render: **New → Web Service → من الريبو**، أو استخدم `render.yaml` (Blueprint).
-3. `Build Command: npm run build` — `Start Command: npm start` (موجودة في `render.yaml`).
-4. في **Environment** اضبط المتغيرات من `.env.example` — وأهمها:
-   `MONGO_URI` ، `JWT_SECRET` ، `CLIENT_URL` (رابط الخدمة نفسه)،
-   واختياريًا `CLOUDINARY_*` و `STRIPE_SECRET_KEY` / `REACT_APP_STRIPE_KEY`.
-5. **أعد توليد كل الأسرار القديمة** (انظر MERGE_REPORT.md): كلمة سر MongoDB و Cloudinary
-   كانت مكتوبة داخل الكود، ويجب اعتبارها مسرّبة وتغييرها.
+Launches the test runner in the interactive watch mode.\
+See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
 
-## ملاحظات مهمة / Notes
+### `npm run build`
 
-- مسارات الـ API كما هي بدون بادئة `/api` (توافق خلفي): `/newcars` ، `/users/login` …
-  الواجهة تناديها بمسارات نسبية (same-origin)، و `REACT_APP_API_URL` اختياري
-  فقط لو الـ API على نطاق مختلف.
-- `carsshops/login` و `/cart` و `/payments` **لم تكن موجودة أصلًا في الـ backend**:
-  `/cart` يرد `[]`، و `/payments` يرد `501` حتى تُنفَّذ Stripe.
-  تسجيل دخول معارض السيارات غير مفعّل لأن موديل `cars_shop` لا يحوي بريد/كلمة سر.
-- `newwcars` و `useddcars` موديلات مكررة من `newcars` / `usedcars` لكنها **مستعملة فعلًا**
-  في لوحة التحكم (`admin6` / `admin7` / `dashboard`)، فبقيت كما هي ولم تُحذف.
-- الصور: روابط Cloudinary الكاملة تُعرض كما هي، وأسماء الملفات المحلية تُعرض
-  من `/uploads/...` عبر `resolveImage()` في `client/src/api.js`.
+Builds the app for production to the `build` folder.\
+It correctly bundles React in production mode and optimizes the build for the best performance.
+
+The build is minified and the filenames include the hashes.\
+Your app is ready to be deployed!
+
+See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+
+### `npm run eject`
+
+**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+
+If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+
+Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+
+You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+
+## Learn More
+
+You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+
+To learn React, check out the [React documentation](https://reactjs.org/).
+
+### Code Splitting
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+
+### Analyzing the Bundle Size
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+
+### Making a Progressive Web App
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+
+### Advanced Configuration
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+
+### Deployment
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+
+### `npm run build` fails to minify
+
+This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
