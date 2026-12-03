@@ -119,10 +119,10 @@ export function Admin7() {
               </div>
             </div>
             {dbConnected === false && (
-              <h2>
+              <div className="admin-notice">
                 قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
                 وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
-              </h2>
+              </div>
             )}
             <div className="search-bar">
               <input
@@ -182,7 +182,7 @@ export function Admin7() {
                 </tbody>
               </table>
             )}
-            {filteredCars.length === 0 && (<h2>{searchQuery ? "لا توجد نتائج مطابقة لبحثك" : "لا توجد توكيلات بعد"}</h2>)}
+            {filteredCars.length === 0 && (<div className="admin-notice">{searchQuery ? "لا توجد نتائج مطابقة لبحثك" : "لا توجد توكيلات بعد"}</div>)}
           </div>
         </div>
       </div>

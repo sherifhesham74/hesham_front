@@ -126,13 +126,13 @@ export function Admin() {
               />
             </div>
             {dbConnected === false && (
-              <h2>
+              <div className="admin-notice">
                 قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
                 وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
-              </h2>
+              </div>
             )}
-            {loading && <h2>جاري تحميل المذكرات...</h2>}
-            {!loading && loadError && <h2>{loadError}</h2>}
+            {loading && <div className="admin-notice">جاري تحميل المذكرات...</div>}
+            {!loading && loadError && <div className="admin-notice">{loadError}</div>}
             {!loading && !loadError && filteredCars.length > 0 && (
               <table class="table-fill mb-5">
                 <thead>
@@ -179,11 +179,11 @@ export function Admin() {
               </table>
             )}
             {!loading && !loadError && filteredCars.length === 0 && (
-              <h2>
+              <div className="admin-notice">
                 {searchQuery
                   ? "لا توجد نتائج مطابقة لبحثك"
                   : "لا توجد مذكرات نقض بعد"}
-              </h2>
+              </div>
             )}
           </div>
         </div>
