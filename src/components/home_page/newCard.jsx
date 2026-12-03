@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "../../css/newCard.css";
-import axios from "axios";
+import api from "../../api";
 
 export function Cards() {
-  let baseURL = "http://localhost:5000/newcars";
+  let baseURL = "/newcars";
   let [cars, setcars] = useState([]);
   useEffect(() => {
-    axios
+    api
       .get(baseURL)
       .then((response) => {
         setcars(response.data);

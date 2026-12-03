@@ -1,17 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../../css/car_shop/carshop.css";
-import axios from "axios";
+import api, { resolveImage } from "../../api";
 
 export default function Carshop() {
   let { id } = useParams();
   // let { name } = useParams();
-  let baseUrl = "http://localhost:5000/carsshops";
-  let baseUrl1 = "http://localhost:5000/newcars";
+  let baseUrl = "/carsshops";
+  let baseUrl1 = "/newcars";
   let [shop, setshop] = useState([]);
   let [cars, setcars] = useState([]);
   useEffect(() => {
-    axios
+    api
       .get(`${baseUrl}/${id}`)
       .then((response) => {
         setshop(response.data);
@@ -22,7 +22,7 @@ export default function Carshop() {
   }, []);
 
   useEffect(() => {
-    axios
+    api
       .get(baseUrl1)
       .then((response) => {
         setcars(response.data);
@@ -43,7 +43,7 @@ export default function Carshop() {
     <div className="kk">
       <section>
         <div class="container-fluid intro">
-          <img src={shop.image} id="c-wrench" />
+          <img src={resolveImage(shop.image)} id="c-wrench" />
           <ul>
             <li className="big">
               <a href={`${shop?.facebook}`} target={"_blank"}>
@@ -71,7 +71,7 @@ export default function Carshop() {
                     <div class="rent-item1 mb-4">
                       <img
                         class="img-fluid mb-4"
-                        src={`http://localhost:5000/${card?.image[0]}`}
+                        src={resolveImage(card?.image[0])}
                         alt=""
                       />
                       <h4 class="text-uppercase mb-4 mt-3">{`${card?.name} ${card?.model}`}</h4>

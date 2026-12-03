@@ -1,4 +1,4 @@
-import axios from "axios";
+import api, { resolveImage } from "../../api";
 import React, { useEffect, useState } from "react";
 import "../../css/car_details/carDetails.css";
 import Details from "./details";
@@ -10,9 +10,9 @@ export default function CarDetails() {
   const [usedCars, setusedCars] = useState([]);
   const [allCars, setallCars] = useState([]);
 
-  const newCarsURL = "http://localhost:5000/newcars";
-  const usedCarsURL = "http://localhost:5000/usedcars";
-  // let shopUrl = "http://localhost:5000/carsshops";
+  const newCarsURL = "/newcars";
+  const usedCarsURL = "/usedcars";
+  // let shopUrl = "/carsshops";
   let { id } = useParams();
 
   const [imgs, setimgs] = useState([]);
@@ -24,7 +24,7 @@ export default function CarDetails() {
     setWordData(imgs[index]);
   };
   useEffect(() => {
-    axios
+    api
       .get(newCarsURL)
       .then((res) => {
         setnewCars(res.data);
@@ -33,7 +33,7 @@ export default function CarDetails() {
       .catch((error) => {
         console.log(error);
       });
-    axios
+    api
       .get(usedCarsURL)
       .then((res) => {
         setusedCars(res.data);
@@ -79,7 +79,7 @@ export default function CarDetails() {
         {" "}
         <h3 class="text-uppercase car-name">{car?.name} </h3>{" "}
         <img
-          src={car.owner?.image}
+          src={resolveImage(car.owner?.image)}
           width={"150px"}
           className="d-flex image-shop"
           alt="img"
@@ -88,14 +88,14 @@ export default function CarDetails() {
       </div>
       <div className="row main-details">
         <div className="main col-7 no">
-          <img src={`http://localhost:5000/${wordData}`} className="p" />
+          <img src={resolveImage(wordData)} className="p" />
           <div className="flex_row">
             {imgs.map((data, i) => {
               return (
                 <div className="thumbnail" key={i}>
                   <img
                     id="po"
-                    src={`http://localhost:5000/${data}`}
+                    src={resolveImage(data)}
                     onClick={() => handleClick(i)}
                   />
                 </div>
@@ -118,13 +118,13 @@ export default function CarDetails() {
                 <div class="card cont-imgs front-face">
                   <img
                     class="relatedimg"
-                    src={`http://localhost:5000/${car?.image[0]}`}
+                    src={resolveImage(car?.image[0])}
                     alt="Flip Card"
                   />
                 </div>
                 <div class="card back-face">
                   <img
-                    src={`http://localhost:5000/${car.owner?.image}`}
+                    src={resolveImage(car.owner?.image)}
                     alt="Flip Card"
                     onClick={() => shopClick(car.owner?._id)}
                     className="klo"

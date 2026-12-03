@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api";
 import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../../css/login_page/login.css";
@@ -6,7 +6,7 @@ import "../../css/login_page/login.css";
 export default function Login() {
   const [errorValue, seterrorValue] = useState("");
   const navigate = useNavigate();
-  const baseURL = "https://hesham-backend.onrender.com/users/login";
+  const baseURL = "/users/login";
 
   const [formValue, setFormValue] = useState({
     email: "",
@@ -26,7 +26,7 @@ export default function Login() {
   }
   const gologin = (e) => {
     console.log(formValue);
-    axios
+    api
       .post(baseURL, formValue)
       .then((res) => {
         if (res.data.error) {

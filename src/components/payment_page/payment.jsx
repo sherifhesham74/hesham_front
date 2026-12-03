@@ -1,6 +1,6 @@
 // import { CardElement, useElements, useStripe } from "@stripe/react-stripe-js";
 // import { loadStripe } from "@stripe/stripe-js";
-// import axios from "axios";
+// import api from "../../api";
 // import React, { useState } from "react";
 // import "../../css/payment_page/payment.css";
 // const stripPromise=loadStripe(process.env.REACT_APP_STRIPE_KEY);
@@ -47,7 +47,7 @@
 //     };
 
 //     try{
-//       const paymentIntent=await axios.post(`http://localhost:5000/payment`,{
+//       const paymentIntent=await api.post(`/payment`,{
 //         amount:cost * 100
 //       })
 
@@ -84,13 +84,13 @@
 import "../../css/payment_page/payment.css";
 import React, { useState } from "react";
 import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import axios from "axios";
+import api from "../../api";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 
 export default function Payment() {
   let navag = useNavigate();
-  let baseURL = "http://localhost:5000/cart";
+  let baseURL = "/cart";
   let [mycart, setmycart] = useState([]);
   const stripe = useStripe();
   const element = useElements();
@@ -103,7 +103,7 @@ export default function Payment() {
   });
 
   useEffect(() => {
-    axios
+    api
       .get(baseURL)
       .then((response) => {
         setmycart(response.data);
@@ -131,6 +131,10 @@ export default function Payment() {
 
   const handlePayment = async (e) => {
     e.preventDefault();
+    if (!stripe || !element) {
+      setError("Stripe is not configured - set REACT_APP_STRIPE_KEY to enable payments.");
+      return;
+    }
     setProcessing(true);
     setSuccess("Processing...");
 
@@ -146,7 +150,7 @@ export default function Payment() {
     };
 
     try {
-      const paymentIntent = await axios.post("http://localhost:5000/payments", {
+      const paymentIntent = await api.post("/payments", {
         amount: total,
       });
 

@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api, { resolveImage } from "../../api";
 import "../../css/car_details/carDetails.css";
 import { useParams } from "react-router-dom";
 import "./det.css";
 
 export default function Accdetails() {
-  let baseURL = "http://localhost:5000/accessories";
-  let cartURL = "http://localhost:5000/cart";
+  let baseURL = "/accessories";
+  let cartURL = "/cart";
   const { id } = useParams();
   const [accessory, setaccessory] = useState({});
   const [mycart, setmycart] = useState({});
 
   useEffect(() => {
-    axios
+    api
       .get(`${baseURL}/${id}`)
       .then((res) => {
         setaccessory(res.data);
@@ -27,7 +27,7 @@ export default function Accdetails() {
   delete accessory["__v"];
 
   const addtoCart = () => {
-    axios
+    api
       .post(cartURL, accessory)
       .then((res) => {})
       .catch((err) => {
@@ -42,7 +42,7 @@ export default function Accdetails() {
       <div className="row acc-row-container">
         <div className="main col-5 no acc-image-1">
           <img
-            src={`http://localhost:5000/${accessory?.image}`}
+            src={resolveImage(accessory?.image)}
             className="p"
           />
         </div>

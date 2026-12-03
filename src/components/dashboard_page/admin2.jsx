@@ -1,7 +1,7 @@
 import Card from "react-bootstrap/Card";
 import React, { useEffect, useState } from "react";
 import "../../css/dashboard_page/admin.css";
-import axios from "axios";
+import api from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 /** احكام النقض    */
@@ -9,7 +9,7 @@ import { useNavigate } from "react-router-dom";
 
 
 export function Admin2() {
-  let baseURL1 = "https://hesham-backend.onrender.com/usedcars";
+  let baseURL1 = "/usedcars";
   let [newcars, setnewcars] = useState([]);
   let [usedcars, setusedcars] = useState([]);
   let [cars, setcars] = useState([]);
@@ -21,7 +21,7 @@ export function Admin2() {
   //   return car.owner._id === id;
   // });
   useEffect(() => {
-    axios
+    api
       .get(baseURL1)
       .then((response) => {
         setnewcars(response.data);
@@ -31,7 +31,7 @@ export function Admin2() {
       .catch((error) => {
         console.log(error);
       });
-    // axios
+    // api
     //   .get(baseURL1)
     //   .then((response) => {
     //     setusedcars(response.data);
@@ -52,14 +52,14 @@ export function Admin2() {
   };
 
   const deleteCar = (carId) => {
-    // axios
+    // api
     //   .delete(`${baseURL}/${carId}`)
     //   .then((res) => {})
     //   .catch((err) => {
     //     console.log(err);
     //   });
 
-    axios
+    api
       .delete(`${baseURL1}/${carId}`)
       .then((res) => {})
       .catch((err) => {

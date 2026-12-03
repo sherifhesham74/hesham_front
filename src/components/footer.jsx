@@ -8,10 +8,10 @@ const Footer = () => {
           <div class="col-lg-3 col-md-6 mb-5 footer-head">
             <h4 class="text-uppercase text-light mb-4">خدماتنا</h4>
             <div class="d-flex flex-column justify-content-start">
-              <a class="mb-2" href="http://localhost:3000/cars">
+              <a class="mb-2" href="/cars">
                 <i class="fa fa-angle-right text-white mr-2"></i>التشريعات
               </a>
-              <a class=" mb-2" href="http://localhost:3000/accessories">
+              <a class=" mb-2" href="/accessories">
                 <i class="fa fa-angle-right text-white mr-2"></i>مبادئ و أحكام
               </a>
            

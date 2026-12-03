@@ -7,15 +7,15 @@ import { Cards } from "./cards";
 import ReactCardSlider from "./reactCardSlider";
 import Servives from "./services";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api";
 import { useNavigate } from "react-router-dom";
 
 const Header = () => {
-  let baseURL = "http://localhost:5000/carsshops";
+  let baseURL = "/carsshops";
   let [shops, setshops] = useState([]);
   let navigate = useNavigate();
   useEffect(() => {
-    axios
+    api
       .get(baseURL)
       .then((response) => {
         setshops(response.data);

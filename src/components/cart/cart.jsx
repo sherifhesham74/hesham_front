@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "../../css/home_page/cards.css";
-import axios from "axios";
+import api, { resolveImage } from "../../api";
 import { useNavigate } from "react-router-dom";
 import { Card } from "react-bootstrap";
 import { Button } from "react-bootstrap";
 import "../../css/cart/cart.css";
 
 export function Cart() {
-  let baseURL = "http://localhost:5000/cart";
+  let baseURL = "/cart";
 
   let [mycart, setmycart] = useState([]);
   let [usedcars, setUsedcars] = useState([]);
@@ -16,7 +16,7 @@ export function Cart() {
     (mycart.reduce((partialSum, a) => partialSum + a.price, 0) + 5 + 2) * 1000;
   console.log(total);
   useEffect(() => {
-    axios
+    api
       .get(baseURL)
       .then((response) => {
         setmycart(response.data);
@@ -27,7 +27,7 @@ export function Cart() {
   }, []);
 
   const removeFromCart = (cartId) => {
-    axios
+    api
       .delete(`${baseURL}/${cartId}`)
       .then((res) => {})
       .catch((err) => {
@@ -83,7 +83,7 @@ export function Cart() {
                   <div className="d-flex">
                     <div className="mx-3 ">
                       <img
-                        src={`http://localhost:5000/${mycart.image}`}
+                        src={resolveImage(mycart.image)}
                         alt=""
                       />
                     </div>
@@ -121,7 +121,7 @@ export function Cart() {
                     <div className="d-flex align-items-center justify-content-between mb-2 ">
                       <div className="d-flex align-items-center  ">
                         <img
-                          src={`http://localhost:5000/${mycart.image}`}
+                          src={resolveImage(mycart.image)}
                           alt=""
                           className="mr-3"
                         />

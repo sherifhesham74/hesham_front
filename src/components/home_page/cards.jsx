@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
 import "../../css/home_page/cards.css";
-import axios from "axios";
+import api, { resolveImage } from "../../api";
 import { useNavigate } from "react-router-dom";
 
 export function Cards() {
-  let baseURL = "http://localhost:5000/newcars";
+  let baseURL = "/newcars";
   let [cars, setcars] = useState([]);
 
   useEffect(() => {
-    axios
+    api
       .get(baseURL)
       .then((response) => {
         setcars(response.data);
@@ -38,7 +38,7 @@ export function Cards() {
                 <div class="rent-item1 mb-4">
                   <img
                     class="img-fluid mb-4"
-                    src={`http://localhost:5000/${card.image[0]}`}
+                    src={resolveImage(card.image[0])}
                     alt=""
                   />
                   <h4 class="text-uppercase mb-3 mt-3">{`${card.name} ${card.model}`}</h4>
@@ -50,7 +50,7 @@ export function Cards() {
                   </div>
                   <div className="m-2">
                     <img
-                      src={card.owner?.image}
+                      src={resolveImage(card.owner?.image)}
                       alt=""
                       width="50px"
                       class="owner-img mt-1"

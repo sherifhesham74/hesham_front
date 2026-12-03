@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "../../css/dashboard_page/dashboard.css";
 import { NavLink } from "react-router-dom";
 
-import axios from "axios";
+import api from "../../api";
 import { useNavigate, useParams } from "react-router-dom";
 
 export default function Dashboard() {
@@ -13,13 +13,13 @@ export default function Dashboard() {
   console.log(image);
   let { id } = useParams();
 
-  let baseUrl = "https://hesham-backend.onrender.com/newcars";
-  let baseUrl1 = "https://hesham-backend.onrender.com/usedcars";
-  let baseUrl2 = "https://hesham-backend.onrender.com/maintains";
-  let baseUrl3 = "https://hesham-backend.onrender.com/schools";
-  let baseUrl4 = "https://hesham-backend.onrender.com/accessories";
-  let baseUrl5 = "https://hesham-backend.onrender.com/useddcars";
-  let baseUrl6 = "https://hesham-backend.onrender.com/newwcars";
+  let baseUrl = "/newcars";
+  let baseUrl1 = "/usedcars";
+  let baseUrl2 = "/maintains";
+  let baseUrl3 = "/schools";
+  let baseUrl4 = "/accessories";
+  let baseUrl5 = "/useddcars";
+  let baseUrl6 = "/newwcars";
   let navigate = useNavigate();
   let formData = new FormData();
   const [formValue, setFormValue] = useState({
@@ -84,7 +84,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -110,7 +110,7 @@ export default function Dashboard() {
     formData.append("owner", formValue.owner);
     formData.append("image", image);
     console.log(formValue);
-    axios
+    api
       .post(baseUrl1, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -136,7 +136,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl2, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -163,7 +163,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl3, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -190,7 +190,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl4, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -217,7 +217,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl5, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -244,7 +244,7 @@ export default function Dashboard() {
     formData.append("image", image);
 
     console.log(formValue);
-    axios
+    api
       .post(baseUrl6, formData, {
         headers: {
           "Content-Type": "multipart/form-data",

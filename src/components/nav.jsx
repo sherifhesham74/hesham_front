@@ -5,7 +5,7 @@ import { Link, NavLink } from "react-router-dom";
 // import { BsCart3 } from "react-icons/bs";
 import { useState } from "react";
 import { useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 
 const Navs = () => {
   function getAuthToken() {
@@ -27,9 +27,6 @@ const Navs = () => {
           <Navbar.Brand href="#home" className="logoo">
             {" "}       
             <div class="loader">
-//             <img src="./logoo.png" class="car"
-//                 width="102"
-//                 height="40"/>
               <span className="name p-2 logo-name">  هشام سلطان | المحامي بالنقض</span>
 
             </div>

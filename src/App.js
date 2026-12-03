@@ -30,11 +30,13 @@ import { Elements } from "@stripe/react-stripe-js";
 // import { useLocation } from "react-router-dom";
 
 
-const stripPromise=loadStripe(process.env.REACT_APP_STRIPE_KEY);
+const stripePromise = process.env.REACT_APP_STRIPE_KEY
+  ? loadStripe(process.env.REACT_APP_STRIPE_KEY)
+  : null; // null is valid for <Elements> - payments stay disabled until a key is set
 
 function App() {
   return (
-    <Elements stripe={stripPromise}>
+    <Elements stripe={stripePromise}>
     <>
       <Navs></Navs>
       <Routes>

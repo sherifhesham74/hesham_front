@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api";
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import "../../css/register_page/register.css";
@@ -7,7 +7,7 @@ export default function Register() {
   const [errorValue, seterrorValue] = useState("");
   const navigate = useNavigate();
 
-  const baseURL = "http://localhost:5000/users/signup";
+  const baseURL = "/users/signup";
   const [formValue, setformValue] = useState({
     fname: "",
     lname: "",
@@ -23,7 +23,7 @@ export default function Register() {
     console.log(e.target.value);
   };
   const goTORegister = () => {
-    axios
+    api
       .post(baseURL, formValue)
       .then((res) => {
         console.log();
