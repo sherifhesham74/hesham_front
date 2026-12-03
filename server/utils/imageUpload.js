@@ -3,8 +3,18 @@ const fs = require("fs");
 const path = require("path");
 
 // Where files are kept when Cloudinary is not configured.
-const uploadDir = path.join(__dirname, "..", "uploads");
-fs.mkdirSync(uploadDir, { recursive: true });
+// On Vercel the function filesystem is read-only except /tmp, so mkdir
+// there would crash the whole function at import time - fall back to
+// /tmp/uploads (uploads are ephemeral on serverless anyway).
+let uploadDir = path.join(__dirname, "..", "uploads");
+try {
+  fs.mkdirSync(uploadDir, { recursive: true });
+} catch (err) {
+  uploadDir = "/tmp/uploads";
+  try {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  } catch (_) {}
+}
 
 function saveLocally(buffer, mimetype) {
   const ext = (mimetype && mimetype.split("/")[1]) || "bin";
