@@ -1,3 +1,11 @@
+// Node 22+ removed Buffer.SlowBuffer, which the old jsonwebtoken/jwa
+// dependency (buffer-equal-constant-time) still reads at import time.
+// Polyfill it before any route requires jsonwebtoken, or the function
+// crashes with "Cannot read properties of undefined (reading 'prototype')".
+const _buffer = require("buffer");
+if (!_buffer.SlowBuffer) {
+  _buffer.SlowBuffer = class SlowBuffer extends _buffer.Buffer {};
+}
 const express = require("express");
 const mongoose = require("mongoose");
 const morgan = require("morgan");
