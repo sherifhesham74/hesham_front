@@ -9,6 +9,28 @@ require("dotenv").config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+// --- React build location (supports BOTH repo layouts) ---
+// Monorepo layout:  server/ + client/build/   -> ../client/build
+// Flattened GitHub layout: server/ + build/ at repo root -> ../build
+// (and ./build as a last resort). Pick the first candidate that
+// actually contains an index.html, so the same server/index.js works
+// in both layouts without editing paths per deployment.
+const BUILD_CANDIDATES = [
+  path.join(__dirname, "..", "client", "build"),
+  path.join(__dirname, "..", "build"),
+  path.join(__dirname, "build"),
+];
+const clientBuild =
+  BUILD_CANDIDATES.find((p) => fs.existsSync(path.join(p, "index.html"))) || null;
+if (clientBuild) {
+  console.log(`[server] serving React build from ${clientBuild}`);
+} else {
+  console.warn(
+    "[server] no React build found - checked ../client/build, ../build, ./build. " +
+      "Run `npm run build` (repo root) to serve the frontend."
+  );
+}
 // Fail fast instead of hanging: without a DB connection Mongoose would
 // otherwise buffer queries indefinitely (data routes never respond).
 mongoose.set("bufferCommands", false);
@@ -55,8 +77,8 @@ app.get("/api/health", (req, res) => {
 });
 app.get("/", (req, res) => {
   // Serve the SPA when the React build exists, else JSON (API-only run).
-  const spa = path.join(__dirname, "..", "client", "build", "index.html");
-  if (fs.existsSync(spa)) return res.sendFile(spa);
+  const spa = clientBuild ? path.join(clientBuild, "index.html") : null;
+  if (spa && fs.existsSync(spa)) return res.sendFile(spa);
   res.json({ message: "Hesham Sultan API - use /api/health to check status" });
 });
 
@@ -124,12 +146,12 @@ app.use((req, res, next) => {
 });
 
 // --- serve the React build in production + SPA fallback (AFTER /api routes) ---
-const clientBuild = path.join(__dirname, "..", "client", "build");
-if (fs.existsSync(clientBuild)) {
+// clientBuild was resolved at startup from ../client/build, ../build, ./build.
+if (clientBuild) {
   app.use(express.static(clientBuild));
   app.get("*", (req, res) => res.sendFile(path.join(clientBuild, "index.html")));
 } else {
-  console.warn("[server] client/build not found - run `npm run build` in client/ (or `npm run build` at repo root) to serve the frontend.");
+  console.warn("[server] client build not found - run `npm run build` at repo root to serve the frontend.");
 }
 
 // --- database: non-blocking, never crashes the server when unset/unreachable ---
