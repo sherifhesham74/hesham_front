@@ -1,0 +1,115 @@
+const express = require("express");
+const mongoose = require("mongoose");
+const morgan = require("morgan");
+const cookieParser = require("cookie-parser");
+const path = require("path");
+const fs = require("fs");
+const cors = require("cors");
+require("dotenv").config();
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+// Fail fast instead of hanging: without a DB connection Mongoose would
+// otherwise buffer queries indefinitely (data routes never respond).
+mongoose.set("bufferCommands", false);
+const fileUpload = require("express-fileupload");
+
+const usersRouter = require("./routes/user");
+const adminRouter = require("./routes/admin");
+const carsShopRouter = require("./routes/cars_shop");
+const carsnewRouter = require("./routes/carsnew");
+const carsnewwRouter = require("./routes/carsneww");
+const carsusedRouter = require("./routes/carsused");
+const carsuseddRouter = require("./routes/carsusedd");
+const schoolsRouter = require("./routes/schools");
+const maintainRouter = require("./routes/maintain");
+const accessShopRouter = require("./routes/accessories_shop");
+const accessRouter = require("./routes/accessories");
+
+// --- middleware ---
+app.use(morgan("tiny"));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
+app.use(cookieParser());
+
+// CORS: same-origin in production (frontend is served by this server).
+// Only allow an explicit CLIENT_URL (or localhost:3000 in dev) when set.
+const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:3000"].filter(Boolean);
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true, credentials: true }));
+
+app.use(fileUpload());
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Back-compat: the old code served a relative "images" folder at "/".
+const legacyImages = path.join(__dirname, "images");
+if (fs.existsSync(legacyImages)) app.use("/", express.static(legacyImages));
+
+// --- health / root (JSON, works even with no DB) ---
+app.get("/api/health", (req, res) => {
+  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.json({
+    ok: true,
+    status: "ok",
+    db: states[mongoose.connection.readyState] || "unknown",
+    uptime: Math.round(process.uptime()),
+  });
+});
+app.get("/", (req, res) => {
+  // Serve the SPA when the React build exists, else JSON (API-only run).
+  const spa = path.join(__dirname, "..", "client", "build", "index.html");
+  if (fs.existsSync(spa)) return res.sendFile(spa);
+  res.json({ message: "Hesham Sultan API - use /api/health to check status" });
+});
+
+// --- API routes (paths kept WITHOUT /api prefix for backward compat) ---
+app.use("/users", usersRouter);
+app.use("/admins", adminRouter);
+app.use("/carsshops", carsShopRouter);
+app.use("/newcars", carsnewRouter);
+app.use("/newwcars", carsnewwRouter);
+app.use("/usedcars", carsusedRouter);
+app.use("/useddcars", carsuseddRouter);
+app.use("/schools", schoolsRouter);
+app.use("/maintains", maintainRouter);
+app.use("/accessShops", accessShopRouter);
+app.use("/accessories", accessRouter);
+
+// NOTE: there is no /cart or /payments route in the original backend.
+// The frontend calls them, so answer with honest JSON instead of the SPA
+// HTML (which axios would fail to parse). Cart is client-side only for now.
+app.get("/cart", (req, res) => res.json([]));
+app.delete("/cart/:id", (req, res) => res.json({ ok: true, deleted: req.params.id }));
+app.post("/cart", (req, res) => res.status(501).json({ error: "Cart is not implemented on the server yet (client-side cart only)" }));
+app.post("/payments", (req, res) =>
+  res.status(501).json({ error: "Payments are not configured - set STRIPE_SECRET_KEY and implement the /payments endpoint (see MERGE_REPORT.md)" })
+);
+
+// Unmatched non-GET requests are API calls, not pages - answer JSON, not HTML.
+app.use((req, res, next) => {
+  if (req.method !== "GET") return res.status(404).json({ error: "Not found: " + req.path });
+  next();
+});
+
+// --- serve the React build in production + SPA fallback (AFTER /api routes) ---
+const clientBuild = path.join(__dirname, "..", "client", "build");
+if (fs.existsSync(clientBuild)) {
+  app.use(express.static(clientBuild));
+  app.get("*", (req, res) => res.sendFile(path.join(clientBuild, "index.html")));
+} else {
+  console.warn("[server] client/build not found - run `npm run build` in client/ (or `npm run build` at repo root) to serve the frontend.");
+}
+
+// --- database: non-blocking, never crashes the server when unset/unreachable ---
+const MONGO_URI = process.env.MONGO_URI;
+if (!MONGO_URI) {
+  console.warn("[db] MONGO_URI is not set - starting without a database. /api/health will report db: disconnected and data routes will return 500s until it is set.");
+} else {
+  mongoose
+    .connect(MONGO_URI)
+    .then(() => console.log("DB Connected"))
+    .catch((err) => console.error("[db] connection failed:", err.message));
+}
+
+app.listen(PORT, (err) => {
+  if (err) return console.error(err);
+  console.log(`server started at port ${PORT}`);
+});
