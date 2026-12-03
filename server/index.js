@@ -73,6 +73,40 @@ app.use("/maintains", maintainRouter);
 app.use("/accessShops", accessShopRouter);
 app.use("/accessories", accessRouter);
 
+// Clean semantic aliases for the law-firm content. The old car-dealer
+// paths above still work; these are the same routers under clear names:
+//   /memos       = مذكرات النقض  (was /newcars)
+//   /judgments   = أحكام النقض    (was /usedcars)
+//   /archive     = الحفظ          (was /maintains)
+//   /cases       = سجل القضايا    (was /schools)
+//   /hearings    = جدول الجلسات   (was /accessories)
+//   /clients     = سجل الموكلين   (was /useddcars)
+//   /powers      = سجل التوكيلات  (was /newwcars)
+const carsnewModel = require("./models/carsnew");
+const carsusedModel = require("./models/carsused");
+
+// GET /memos returns BOTH memo collections merged (newcars + usedcars),
+// exactly what the /cassation-memos page shows. Other /memos methods
+// (POST, GET /:id, DELETE) fall through to the carsnew router below.
+app.get("/memos", async (req, res) => {
+  try {
+    const [a, b] = await Promise.all([
+      carsnewModel.find().populate("owner"),
+      carsusedModel.find().populate("owner"),
+    ]);
+    res.json([...a, ...b]);
+  } catch (error) {
+    res.status(500).json([]);
+  }
+});
+app.use("/memos", carsnewRouter);
+app.use("/judgments", carsusedRouter);
+app.use("/archive", maintainRouter);
+app.use("/cases", schoolsRouter);
+app.use("/hearings", accessRouter);
+app.use("/clients", carsuseddRouter);
+app.use("/powers", carsnewwRouter);
+
 // NOTE: there is no /cart or /payments route in the original backend.
 // The frontend calls them, so answer with honest JSON instead of the SPA
 // HTML (which axios would fail to parse). Cart is client-side only for now.

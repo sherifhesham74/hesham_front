@@ -16,7 +16,7 @@ router.get("/",async(req,res)=>{
         const posts=await accessShopModel.find()
         res.json(posts)
     } catch (error) {
-        res.json(error)  
+        res.status(500).json([])  
     }    
 });
 
@@ -36,12 +36,12 @@ router.post("/", async (req, res) => {
   try {
     const imageUrl = await resolveImage(req);
     const data = { ...req.body };
-    if (data.owner === "") delete data.owner;
-    if (imageUrl) data.image = imageUrl;
+    if (!data.owner || data.owner === "undefined" || data.owner === "null" || !mongoose.Types.ObjectId.isValid(data.owner)) delete data.owner;
+    if (imageUrl) data.image = [imageUrl];
     else if (!data.image) delete data.image;
     const newPost = await accessShopModel(data);
     await newPost.save();
-    res.json(newPost);
+    res.status(201).json(newPost);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -52,7 +52,7 @@ try {
     const updatedPost=await accessShopModel.updateOne({_id:req.params.id},req.body,)
     res.json(updatedPost);
 } catch (error) {
-    res.json(error);
+    res.status(500).json({ error: error.message });
 }    
 
 })
@@ -62,7 +62,7 @@ try {
     const deletedPost=await accessShopModel.deleteOne({_id:req.params.id})
     res.json(deletedPost);
 } catch (error) {
-    res.json(error);
+    res.status(500).json({ error: error.message });
 }
 })
 

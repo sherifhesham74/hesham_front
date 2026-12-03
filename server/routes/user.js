@@ -12,7 +12,7 @@ router.get("/", async (req, res) => {
     const users = await userModel.find({});
     res.json(users);
   } catch (error) {
-    res.json(error);
+    res.status(500).json([]);
   }
 });
 
@@ -21,7 +21,7 @@ router.get("/:id", async (req, res) => {
     const user = await userModel.findById({ _id: req.params.id });
     res.json(user);
   } catch (error) {
-    res.json(error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -35,7 +35,7 @@ router.post("/", upload.single("image"), async (req, res) => {
       email: req.body.email,
     });
     await newPost.save();
-    res.json(newPost);
+    res.status(201).json(newPost);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -59,7 +59,7 @@ router.put("/:id", async (req, res) => {
     );
     res.send("changes saved ...");
   } catch (error) {
-    res.json(error);
+    res.status(500).json({ error: error.message });
   }
 });
 
@@ -68,7 +68,7 @@ router.delete("/:id", async (req, res) => {
     const deletedUser = await userModel.deleteOne({ _id: req.params.id });
     res.json(deletedUser);
   } catch (error) {
-    res.json(error);
+    res.status(500).json({ error: error.message });
   }
 });
 
