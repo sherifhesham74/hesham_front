@@ -44,6 +44,10 @@ const Footer = () => {
           </div>
         </div>
       </div>
+      <div className="footer-copyright">
+        © {new Date().getFullYear()} هشام سلطان | المحامي بالنقض — جميع الحقوق
+        محفوظة.
+      </div>
     </footer>
   );
 };

@@ -1,0 +1,1136 @@
+/* ==========================================================================
+   Hesham Sultan — modern design system
+   Law firm: deep navy + gold, Cairo/Tajawal, soft shadows, rounded corners.
+   Imported LAST in index.js so it overrides the old per-page CSS and the
+   Bootstrap defaults. Old files keep their class names; this file only
+   restyles them — no routes, copy or component structure changed.
+   ========================================================================== */
+
+:root {
+  --navy: #0e1e3a;
+  --navy-2: #16294d;
+  --navy-3: #1e3a6e;
+  --gold: #c9a227;
+  --gold-2: #e3b93c;
+  --gold-dark: #9a7b14;
+  --gold-soft: #faf3dd;
+  --ink: #1c2433;
+  --muted: #5b6577;
+  --bg: #f5f6f9;
+  --surface: #ffffff;
+  --line: #e6e8ef;
+  --line-2: #d7dbe5;
+  --radius: 16px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 2px 10px rgba(14, 30, 58, 0.06);
+  --shadow: 0 10px 30px rgba(14, 30, 58, 0.09);
+  --shadow-lg: 0 18px 44px rgba(14, 30, 58, 0.16);
+  --font: "Cairo", "Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Roboto", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  font-family: var(--font) !important;
+  background-color: var(--bg) !important;
+  color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font);
+  color: var(--navy);
+  line-height: 1.35;
+}
+
+a {
+  color: var(--navy);
+}
+
+a:hover {
+  color: var(--gold-dark);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(201, 162, 39, 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.container {
+  max-width: 1200px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Headings — the old files force 70-80px headings; clamp them.       */
+/* ------------------------------------------------------------------ */
+h2 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem) !important;
+  font-weight: 800 !important;
+}
+
+h3 {
+  font-size: clamp(1.3rem, 3vw, 1.9rem) !important;
+  font-weight: 800 !important;
+}
+
+.display-3,
+.display-4 {
+  font-size: clamp(1.7rem, 4.2vw, 2.6rem) !important;
+  font-weight: 800 !important;
+  color: var(--navy) !important;
+  letter-spacing: 0 !important;
+  line-height: 1.35 !important;
+}
+
+/* Gold underline for centred section titles */
+.featured-cars,
+.sevice-title,
+.welcome-title {
+  position: relative;
+  padding-bottom: 16px !important;
+}
+
+.featured-cars::after,
+.sevice-title::after,
+.welcome-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+/* ------------------------------------------------------------------ */
+/* Buttons — one system replaces orange / orangered / #fa6400 variants */
+/* ------------------------------------------------------------------ */
+.btn,
+.button-5,
+.btn-warning,
+.btn-color,
+.reserve__btn,
+.car__item-btn,
+.car_item-btn,
+.submit-btn,
+.form-actions button,
+.Total button,
+.empty button,
+.shopLogin button {
+  font-family: var(--font) !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  border-radius: 12px !important;
+  padding: 12px 26px !important;
+  border: 1px solid transparent !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, color 0.2s ease !important;
+  text-decoration: none !important;
+  line-height: 1.5 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  width: auto !important;
+}
+
+.btn,
+.button-5,
+.btn-color,
+.car__item-btn,
+.car_item-btn,
+.submit-btn,
+.form-actions button,
+.Total button,
+.empty button,
+.shopLogin button {
+  background-color: var(--navy) !important;
+  color: #fff !important;
+}
+
+.btn:hover,
+.btn:focus,
+.button-5:hover,
+.button-5:focus,
+.btn-color:hover,
+.btn-color:focus,
+.car__item-btn:hover,
+.submit-btn:hover,
+.form-actions button:hover,
+.Total button:hover,
+.empty button:hover,
+.shopLogin button:hover {
+  background-color: var(--gold) !important;
+  color: var(--navy) !important;
+  border-color: var(--gold) !important;
+  box-shadow: var(--shadow) !important;
+  transform: translateY(-2px);
+}
+
+.btn:active,
+.button-5:active {
+  transform: translateY(0);
+}
+
+/* Gold variant (was .btn-warning / .reserve__btn orange pill) */
+.btn-warning,
+.reserve__btn,
+.car__btn-details {
+  background-color: var(--gold) !important;
+  color: var(--navy) !important;
+  border-color: var(--gold) !important;
+}
+
+.btn-warning:hover,
+.btn-warning:focus,
+.reserve__btn:hover,
+.reserve__btn:focus,
+.car__btn-details:hover {
+  background-color: var(--navy) !important;
+  color: #fff !important;
+  border-color: var(--navy) !important;
+}
+
+.btn-warning a,
+.reserve__btn a,
+.button-5 a,
+.btn a {
+  color: inherit !important;
+  text-decoration: none !important;
+  font-weight: 700 !important;
+  padding: 0 !important;
+}
+
+.btn-dark {
+  background-color: var(--navy-2) !important;
+  border-color: var(--navy-2) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Nav — sticky white glass bar with the real scales logo              */
+/* ------------------------------------------------------------------ */
+nav,
+.navbar,
+.site-nav {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 16px rgba(14, 30, 58, 0.08) !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding-top: 0.55rem !important;
+  padding-bottom: 0.55rem !important;
+  position: sticky !important;
+  top: 0;
+  z-index: 1030;
+}
+
+nav .navbar-brand,
+nav .logoo {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+nav .loader .name,
+.logo-name {
+  font-size: 1.12rem !important;
+  font-weight: 800 !important;
+  color: var(--navy) !important;
+  margin: 0 !important;
+  line-height: 1.3;
+}
+
+.site-nav__logo {
+  height: 46px !important;
+  width: auto !important;
+  object-fit: contain;
+}
+
+nav a,
+nav .nav-link,
+.navbar-nav .nav-link {
+  margin-left: 4px !important;
+  margin-right: 4px !important;
+  color: var(--ink) !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  padding: 0.55rem 0.95rem !important;
+  border-radius: 10px !important;
+  transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+nav a:hover,
+nav .nav-link:hover,
+.navbar-nav .nav-link:hover {
+  color: var(--navy) !important;
+  background-color: var(--gold-soft) !important;
+}
+
+nav a.active,
+nav .nav-link.active,
+.navbar-nav .nav-link.active {
+  color: var(--navy) !important;
+  background-color: var(--gold-soft) !important;
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+
+nav #lastnav {
+  color: var(--navy) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+}
+
+nav #lastnav i,
+nav .icon,
+.fa-user-circle {
+  color: var(--gold-dark) !important;
+  font-size: 1.25rem !important;
+}
+
+.fa-sign-out-alt {
+  color: #b3261e !important;
+}
+
+.fa-cart-plus,
+.cart {
+  color: var(--navy) !important;
+}
+
+.navbar-toggler {
+  border: 1px solid var(--line-2) !important;
+  border-radius: 10px !important;
+  padding: 0.4rem 0.6rem !important;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.25) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero — gradient navy, gold scales emblem, no dead carousel images  */
+/* ------------------------------------------------------------------ */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(720px 340px at 85% -10%, rgba(201, 162, 39, 0.28), transparent 65%),
+    radial-gradient(560px 300px at 8% 110%, rgba(30, 58, 110, 0.9), transparent 60%),
+    linear-gradient(135deg, #0b1730 0%, var(--navy) 48%, var(--navy-3) 100%);
+  padding: clamp(64px, 9vw, 110px) 0 clamp(56px, 8vw, 88px);
+  text-align: center;
+  color: #fff;
+}
+
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.5;
+}
+
+.hero__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero__logo {
+  width: clamp(96px, 14vw, 148px) !important;
+  height: auto !important;
+  margin-bottom: 14px !important;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.45));
+}
+
+.hero__title,
+.hero__subtitle {
+  color: #fff !important;
+  font-size: clamp(2rem, 5.4vw, 3.5rem) !important;
+  font-weight: 900 !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0 !important;
+}
+
+.hero__subtitle {
+  color: var(--gold-2) !important;
+  font-size: clamp(1.5rem, 4vw, 2.5rem) !important;
+  font-weight: 800 !important;
+}
+
+.hero__rule {
+  display: block;
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  margin: 18px 0 22px;
+}
+
+.hero__cta {
+  border-radius: 999px !important;
+  padding: 13px 34px !important;
+  font-size: 1.05rem !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero__cta i {
+  font-size: 0.95rem;
+}
+
+/* Old hero classes (kept for any other page that uses them) */
+.slider__item,
+.image {
+  background: linear-gradient(135deg, #0b1730 0%, var(--navy) 48%, var(--navy-3) 100%) !important;
+  height: auto !important;
+  min-height: clamp(380px, 62vw, 560px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: clamp(1.6rem, 4vw, 2.6rem) !important;
+}
+
+.slider__item-01,
+.slider__item-02 {
+  background: linear-gradient(135deg, #0b1730 0%, var(--navy) 48%, var(--navy-3) 100%) !important;
+}
+
+.slider__content {
+  padding: 90px 0 !important;
+  text-align: center;
+}
+
+.slider__content .q-1,
+.slider__content .q-2 {
+  font-size: clamp(1.8rem, 5vw, 3.2rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+  color: #fff !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Services — tightened: was a huge empty navy slab with 2 small cards */
+/* ------------------------------------------------------------------ */
+.services {
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%) !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 56px 0 64px !important;
+}
+
+.service-container {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.sevice-title {
+  color: #fff !important;
+  margin-top: 0 !important;
+  margin-bottom: 36px !important;
+}
+
+.services .box-container {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 !important;
+}
+
+.services .box-container .box,
+.services .box {
+  flex: 1 1 280px !important;
+  max-width: 420px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 36px 28px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow) !important;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.services .box-container .box:hover,
+.services .box:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.services .box-container .box h4,
+.box .service-sections {
+  font-size: 1.35rem !important;
+  font-weight: 800 !important;
+  color: var(--navy) !important;
+  margin-bottom: 20px !important;
+}
+
+.services .box-container .box div {
+  background: var(--gold-soft) !important;
+  width: 64px !important;
+  height: 64px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.service-icon {
+  color: var(--gold-dark) !important;
+}
+
+.service-sections,
+.service-par {
+  color: var(--navy) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards & listings — white cards, soft shadow, no orange hover flip   */
+/* ------------------------------------------------------------------ */
+.rent-item,
+.rent-item1,
+.car__item {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 20px !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease,
+    border-color 0.25s ease !important;
+  text-align: center;
+}
+
+.rent-item:hover,
+.rent-item.active,
+.rent-item1:hover,
+.rent-item1.active,
+.car__item:hover {
+  background: var(--surface) !important;
+  border-color: var(--gold) !important;
+  box-shadow: var(--shadow) !important;
+  transform: translateY(-6px);
+}
+
+.rent-item:hover h4,
+.rent-item.active h4,
+.rent-item1:hover h4,
+.rent-item1.active h4,
+.rent-item1:hover .card-name,
+.rent-item1.active .card-name {
+  color: var(--navy) !important;
+}
+
+.rent-item:hover a,
+.rent-item.active a,
+.rent-item1:hover a,
+.rent-item1.active a {
+  background-color: var(--navy) !important;
+  color: #fff !important;
+}
+
+.rent-item:hover .px-2,
+.rent-item.active .px-2,
+.rent-item1:hover .px-2,
+.rent-item1.active .px-2,
+.rent-item:hover i,
+.rent-item.active i,
+.rent-item1:hover i,
+.rent-item1.active i {
+  color: var(--gold-dark) !important;
+}
+
+.rent-item h4,
+.rent-item1 h4,
+.car__item-content h4 {
+  color: var(--navy) !important;
+  font-size: 1.2rem !important;
+  font-weight: 800 !important;
+}
+
+.rent-item .img-fluid,
+.rent-item1 .img-fluid {
+  width: 100% !important;
+  height: 220px !important;
+  object-fit: cover !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  margin: 0 0 16px !important;
+}
+
+.car__item-content h6 {
+  color: var(--gold-dark) !important;
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+}
+
+.car__item-info span i {
+  color: var(--gold-dark) !important;
+}
+
+.car__item-btn,
+.car_item-btn {
+  border-radius: 12px !important;
+  padding: 10px 0 !important;
+}
+
+.car__btn-details {
+  border-radius: 12px !important;
+}
+
+.car__btn-rent {
+  border-radius: 12px !important;
+  background: var(--navy) !important;
+}
+
+.car__btn-rent a {
+  color: #fff !important;
+}
+
+.owner-img {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: cover;
+  border-radius: 50% !important;
+  border: 2px solid var(--gold) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.featured {
+  padding: 48px 0 16px;
+}
+
+.featured .featured-cars {
+  margin-top: 0 !important;
+}
+
+.featured-cars-row {
+  padding-top: 32px !important;
+}
+
+.card-name {
+  font-size: 1.15rem !important;
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+}
+
+/* Sliders / brand strip */
+.slider-card,
+#slider {
+  border-radius: var(--radius) !important;
+}
+
+.slider-card {
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden;
+}
+
+.slider-card-image,
+.slider-card .shop-slider {
+  object-fit: cover !important;
+  border-radius: 0 !important;
+}
+
+.shop-slider-name,
+.shop-slider-title {
+  color: var(--navy) !important;
+}
+
+.brands img {
+  opacity: 0.55;
+  filter: grayscale(30%);
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.brands img:hover {
+  opacity: 1;
+  filter: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page banners (التشريعات / مبادئ وأحكام)                             */
+/* ------------------------------------------------------------------ */
+.common__section {
+  background: linear-gradient(135deg, #0b1730 0%, var(--navy) 55%, var(--navy-3) 100%) !important;
+  padding: 64px 0 !important;
+  border-bottom: 4px solid var(--gold);
+}
+
+.common__section h1 {
+  color: #fff !important;
+  font-size: clamp(1.8rem, 4.5vw, 2.7rem) !important;
+  font-weight: 800 !important;
+}
+
+/* Link-list pages (/cars, /accessories): full-width tidy buttons */
+.common__section + .container .col-4,
+.container > .container > .col-4 {
+  width: 100% !important;
+  max-width: 640px;
+}
+
+.common__section + .container .button-5,
+.container > .container .button-5 {
+  width: 100% !important;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Welcome (currently unused) — fix the old overflow bugs anyway       */
+/* ------------------------------------------------------------------ */
+.welcome,
+.kalaks {
+  font-size: clamp(1.6rem, 4vw, 2.4rem) !important;
+}
+
+.kalaks {
+  color: var(--gold-dark) !important;
+}
+
+.welcome-desc {
+  color: var(--muted) !important;
+  max-width: 720px;
+  margin: 0 auto 48px !important;
+}
+
+.looking {
+  border: 1px solid var(--line) !important;
+  background: var(--surface);
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-sm);
+  padding: 36px 28px !important;
+  width: auto !important;
+  max-width: 520px;
+}
+
+.looking div {
+  padding-right: 0 !important;
+}
+
+.old img {
+  margin: 0 !important;
+  width: 12rem !important;
+  height: auto !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Forms, auth, dashboard, cart, payment                               */
+/* ------------------------------------------------------------------ */
+.form-control,
+.form-select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+select,
+textarea {
+  font-family: var(--font) !important;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  font-size: 1rem !important;
+  background-color: #fff !important;
+  color: var(--ink) !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.18) !important;
+  outline: none !important;
+}
+
+label {
+  font-weight: 600 !important;
+  color: var(--navy) !important;
+}
+
+.card {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow) !important;
+  overflow: hidden;
+}
+
+.cardbody-color {
+  background-color: var(--surface) !important;
+  padding: 40px 32px !important;
+}
+
+.input-1 {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100% !important;
+}
+
+.login-container {
+  padding: 48px 16px !important;
+}
+
+.login-row {
+  justify-content: center;
+}
+
+.offset-md-3 {
+  padding: 0 12px !important;
+  margin: 0 auto !important;
+  width: 100% !important;
+  max-width: 560px !important;
+}
+
+.img-thumbnail {
+  border: 3px solid var(--gold) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.c-a {
+  color: var(--gold-dark) !important;
+  font-weight: 700 !important;
+}
+
+/* Dashboard form */
+.carForm {
+  width: min(920px, 94%) !important;
+  margin: 48px auto !important;
+  padding: 32px !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.carForm label {
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+}
+
+.carForm input,
+.carForm select,
+form .form-control {
+  background-color: #f8f9fc !important;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 12px !important;
+  padding: 11px 14px !important;
+  margin-bottom: 14px !important;
+}
+
+.form-actions button {
+  width: 100% !important;
+  min-height: 52px !important;
+}
+
+/* Admin tables */
+.table-fill {
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow) !important;
+  animation: none !important;
+  height: auto !important;
+}
+
+.table-fill th {
+  background: var(--navy) !important;
+  color: #fff !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  padding: 14px 16px !important;
+  border: none !important;
+  text-shadow: none !important;
+  text-align: center !important;
+}
+
+.table-fill td {
+  padding: 12px 16px !important;
+  font-size: 0.95rem !important;
+  color: var(--ink) !important;
+  text-shadow: none !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.table-fill tr {
+  border-top: 1px solid var(--line) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+
+.table-fill tr:nth-child(odd) td {
+  background: #f8f9fc !important;
+}
+
+.table-fill tr:hover td {
+  background: var(--gold-soft) !important;
+  color: var(--navy) !important;
+}
+
+.car-row img {
+  width: 180px !important;
+  height: 120px !important;
+  object-fit: cover !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.wwww,
+.car-var {
+  color: var(--navy) !important;
+}
+
+.cancel-btn {
+  border-radius: 10px !important;
+}
+
+/* Cart */
+.myCart .productCard,
+.productCards {
+  width: auto !important;
+  max-width: 640px !important;
+  margin-left: 0 !important;
+}
+
+.Total {
+  width: auto !important;
+  max-width: 420px !important;
+  margin-left: 0 !important;
+  background-color: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow) !important;
+  padding: 24px !important;
+}
+
+.Total .price {
+  color: var(--gold-dark) !important;
+  font-weight: 800 !important;
+}
+
+.empty span {
+  color: var(--gold-dark) !important;
+}
+
+/* Payment */
+.payment {
+  background: var(--bg) !important;
+  padding: 48px 16px !important;
+  min-height: auto !important;
+}
+
+.payment form {
+  width: min(700px, 100%) !important;
+  padding: 32px !important;
+  border-radius: var(--radius-lg) !important;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.payment form .submit-btn {
+  background: var(--navy) !important;
+  border-radius: 12px !important;
+}
+
+.payment form .submit-btn:hover {
+  background: var(--gold) !important;
+  color: var(--navy) !important;
+}
+
+/* Car details */
+.p {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow) !important;
+}
+
+.car-name {
+  color: var(--navy) !important;
+  font-size: clamp(1.6rem, 4vw, 2.4rem) !important;
+  font-weight: 800 !important;
+}
+
+.main-details {
+  height: auto !important;
+}
+
+.mm img {
+  border-radius: 50% !important;
+  border: 2px solid var(--gold);
+  box-shadow: var(--shadow-sm) !important;
+}
+
+.google-map iframe {
+  width: 100% !important;
+  max-width: 550px;
+  border-radius: var(--radius);
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer — navy, gold accents, copyright bar                          */
+/* ------------------------------------------------------------------ */
+footer.section,
+footer {
+  background: linear-gradient(180deg, var(--navy-2) 0%, var(--navy) 100%) !important;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: auto;
+}
+
+footer .px-md-5 {
+  background-color: transparent !important;
+  padding-top: 48px !important;
+  padding-bottom: 8px !important;
+}
+
+.footer-head h4 {
+  color: #fff !important;
+  font-size: 1.05rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em;
+}
+
+.footer-head a,
+.footer-head p {
+  color: rgba(255, 255, 255, 0.82) !important;
+  font-size: 0.98rem !important;
+}
+
+.footer-head a:hover {
+  color: var(--gold-2) !important;
+}
+
+.footer-head .btn-dark,
+.footer-head a.btn {
+  width: 46px !important;
+  height: 46px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50% !important;
+  border: 1px solid var(--gold) !important;
+  background: transparent !important;
+  color: var(--gold-2) !important;
+  font-size: 1.15rem !important;
+}
+
+.footer-head .btn-dark:hover,
+.footer-head a.btn:hover {
+  background: var(--gold) !important;
+  color: var(--navy) !important;
+}
+
+.footer-copyright {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 18px 16px 22px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.62);
+  margin-top: 24px;
+}
+
+/* Not-found page */
+.notfoundpage {
+  padding: 80px 16px;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                           */
+/* ------------------------------------------------------------------ */
+@media (max-width: 992px) {
+  .slider__content {
+    padding: 64px 0 !important;
+  }
+
+  .services .box-container .box,
+  .services .box {
+    flex-basis: 100% !important;
+    max-width: 520px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  nav a,
+  nav .nav-link,
+  .navbar-nav .nav-link {
+    font-size: 1.05rem !important;
+    padding: 0.7rem 0.9rem !important;
+  }
+
+  .logo-name {
+    font-size: 1rem !important;
+  }
+
+  .site-nav__logo {
+    height: 38px !important;
+  }
+
+  .hero {
+    padding: 56px 0 48px;
+  }
+
+  .services {
+    padding: 40px 0 48px !important;
+  }
+
+  .rent-item .img-fluid,
+  .rent-item1 .img-fluid {
+    height: 200px !important;
+  }
+
+  .looking {
+    padding: 28px 20px !important;
+  }
+
+  .old img {
+    display: none !important;
+  }
+
+  .cardbody-color {
+    padding: 32px 20px !important;
+  }
+
+  .carForm {
+    padding: 24px 18px !important;
+  }
+
+  .Total {
+    padding: 20px !important;
+  }
+
+  .payment form {
+    padding: 24px 18px !important;
+  }
+
+  .table-fill th,
+  .table-fill td {
+    font-size: 0.88rem !important;
+    padding: 10px 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

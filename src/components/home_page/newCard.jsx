@@ -20,7 +20,6 @@ export function Cards() {
   return (
     <div class="car__item">
       <div class="car__img">
-        <img src="" alt="" class="w-100" />
       </div>
       <div class="car__item-content mt-4">
         <h4 class="section__title text-center">Toyota Aventador</h4>

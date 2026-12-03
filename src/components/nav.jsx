@@ -21,12 +21,17 @@ const Navs = () => {
   }
 
   return (
-    <Navbar bg="light" expand="lg" sticky="top" fixed="top">
+    <Navbar bg="light" expand="lg" sticky="top" fixed="top" className="site-nav">
       <Container>
         <NavLink className="nav-link" to="/">
           <Navbar.Brand href="#home" className="logoo">
             {" "}       
             <div class="loader">
+              <img
+                src="/logoo.png"
+                alt="ميزان العدالة"
+                className="site-nav__logo"
+              />
               <span className="name p-2 logo-name">  هشام سلطان | المحامي بالنقض</span>
 
             </div>

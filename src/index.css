@@ -1,13 +1,58 @@
+/* Base styles — Hesham Sultan (law firm). Modern Arabic-first typography.
+   The full design system lives in ./theme.css, imported last in index.js. */
+
+:root {
+  --navy: #0e1e3a;
+  --navy-2: #16294d;
+  --gold: #c9a227;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background-color: #f5f6f9;
+  color: #1c2433;
+  font-family: "Cairo", "Tajawal", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  line-height: 1.7;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Never render an empty/broken image slot (e.g. <img src="">). */
+img[src=""],
+img:not([src]) {
+  display: none !important;
+}
+
+a {
+  text-decoration: none;
+}
+
+::selection {
+  background: #c9a227;
+  color: #0e1e3a;
 }
