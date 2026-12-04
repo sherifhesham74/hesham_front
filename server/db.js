@@ -26,7 +26,10 @@ function createPool() {
     // Supabase free tier allows few concurrent connections; keep the pool
     // small so serverless instances do not exhaust it.
     max: 5,
-    connectionTimeoutMillis: 10000,
+    // The TLS handshake to the Supabase pooler sometimes stalls for 10+ s
+    // from Vercel (same pattern the old MongoDB Atlas path had), so give
+    // each connection attempt 30 s instead of the 10 s default.
+    connectionTimeoutMillis: 30000,
     ssl: isLocalDatabase(DATABASE_URL)
       ? false
       : { rejectUnauthorized: false },
