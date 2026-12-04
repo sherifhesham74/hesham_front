@@ -4,6 +4,12 @@
 // ONLY from the DATABASE_URL environment variable - never hard-code a
 // connection string or password here.
 // Supabase (and other hosted Postgres) needs SSL; a local Postgres does not.
+//
+// IMPORTANT: DATABASE_URL must be the Supabase TRANSACTION POOLER URI
+// (aws-1-us-west-2.pooler.supabase.com:6543, user postgres.<ref>). The
+// direct connection (db.<ref>.supabase.co:5432) is IPv6-only on the free
+// tier and Vercel's functions are IPv4-only, so it fails with
+// "getaddrinfo ENOTFOUND" - do not switch to it (tried 2026-12-05).
 const { Pool } = require("pg");
 
 const DATABASE_URL = process.env.DATABASE_URL;
