@@ -167,10 +167,34 @@ const MONGO_URI = process.env.MONGO_URI;
 if (!MONGO_URI) {
   console.warn("[db] MONGO_URI is not set - starting without a database. /api/health will report db: disconnected and data routes will return 500s until it is set.");
 } else {
+  // Diagnostic logging only: NEVER log MONGO_URI itself - it contains the
+  // database password. Log just the scheme + hostname (public Atlas endpoint)
+  // and the driver's per-server failure reasons, so a bad host, DNS failure,
+  // TLS problem, IP block or bad auth can be told apart.
+  let dbHost = "<invalid MONGO_URI format>";
+  let dbScheme = "<unknown>";
+  try {
+    const parsed = new URL(MONGO_URI);
+    dbHost = parsed.hostname;
+    dbScheme = parsed.protocol.replace(":", "");
+  } catch (_) {
+    // keep the placeholders above; mongoose.connect will report the failure
+  }
+  console.log("[db] connecting to:", dbScheme + "://" + dbHost);
   mongoose
     .connect(MONGO_URI)
     .then(() => console.log("DB Connected"))
-    .catch((err) => console.error("[db] connection failed:", err.message));
+    .catch((err) => {
+      console.error("[db] connection failed:", err.name, "-", err.message);
+      const servers = err && err.reason && err.reason.servers;
+      if (servers) {
+        const entries = servers instanceof Map ? [...servers] : Object.entries(servers);
+        for (const [address, desc] of entries) {
+          const e = desc && desc.error;
+          console.error("[db] server", address, "->", e ? e.name + ": " + e.message : "no error detail");
+        }
+      }
+    });
 }
 
 // Export the app for serverless (Vercel) use, and only listen when run
