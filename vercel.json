@@ -3,9 +3,6 @@
   "buildCommand": "npm install --prefix server && CI=false react-scripts build",
   "outputDirectory": "build",
   "framework": null,
-  // Run the API function in Frankfurt (fra1), the same region as the Atlas
-  // cluster in eu-central-1, so the database connection stays local instead
-  // of crossing from the default US region.
   "functions": {
     "api/index.js": {
       "regions": ["fra1"]
