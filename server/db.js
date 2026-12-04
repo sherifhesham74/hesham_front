@@ -61,6 +61,19 @@ async function ensureSchema(client) {
       )`
     );
   }
+  // Uploaded file bytes. Vercel's serverless filesystem is ephemeral
+  // (/tmp disappears between requests), so files must live in the
+  // database or downloads 404. Stored raw (BYTEA) with the original
+  // filename and mimetype; served by GET /files/:id.
+  await client.query(
+    `CREATE TABLE IF NOT EXISTS files (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      data BYTEA NOT NULL,
+      mimetype TEXT,
+      filename TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+  );
   // Email must be unique for the accounts that log in (mirrors the
   // `unique: true` on the old Mongoose user/admin schemas).
   await client.query(

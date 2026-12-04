@@ -10,6 +10,7 @@ export default function Dashboard() {
   // let [status, setStatus] = useState("New");
   // let [status1, setStatus1] = useState("used");
   const [image, setImage] = useState("");
+  const [imageName, setImageName] = useState("");
   console.log(image);
   let { id } = useParams();
 
@@ -48,6 +49,7 @@ export default function Dashboard() {
 
   const handleChange = (e) => {
     const file = e.target.files[0];
+    if (file) setImageName(file.name);
     setImage(file);
     transformFile(file);
     // console.log(file);
@@ -82,6 +84,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api
@@ -112,6 +115,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
     console.log(formValue);
     api
       .post(baseUrl1, formData, {
@@ -140,6 +144,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api
@@ -170,6 +175,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api
@@ -200,6 +206,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api
@@ -230,6 +237,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api
@@ -260,6 +268,7 @@ export default function Dashboard() {
     formData.append("price", formValue.price);
     if (formValue.owner) formData.append("owner", formValue.owner);
     formData.append("image", image);
+    if (imageName) formData.append("imageName", imageName);
 
     console.log(formValue);
     api

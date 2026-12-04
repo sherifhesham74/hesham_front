@@ -12,7 +12,6 @@ export function Admin() {
   let [cars, setcars] = useState([]);
   let [loading, setLoading] = useState(true);
   let [loadError, setLoadError] = useState("");
-  let [dbConnected, setDbConnected] = useState(null); // null = unknown yet
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,11 +21,6 @@ export function Admin() {
   useEffect(() => {
     setLoading(true);
     setLoadError("");
-    // DB status for the visible banner below.
-    api
-      .get("/api/health")
-      .then((res) => setDbConnected(res.data && res.data.db === "connected"))
-      .catch(() => setDbConnected(false));
     Promise.allSettled([api.get(baseURL), api.get(baseURL1)])
       .then(([newRes, usedRes]) => {
         const newCars =
@@ -125,12 +119,6 @@ export function Admin() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            {dbConnected === false && (
-              <div className="admin-notice">
-                قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
-                وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
-              </div>
-            )}
             {loading && <div className="admin-notice">جاري تحميل المذكرات...</div>}
             {!loading && loadError && <div className="admin-notice">{loadError}</div>}
             {!loading && !loadError && filteredCars.length > 0 && (

@@ -69,6 +69,40 @@ app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true, credential
 
 app.use(fileUpload());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// Serve files stored in Postgres (see server/utils/imageUpload.js).
+// Uploads saved under /uploads are ephemeral on Vercel, so they 404 on
+// later requests; files in the database survive across requests. This
+// route must be registered before the SPA fallback below, or /files/<id>
+// would return the React app instead of the file bytes.
+app.get("/files/:id", async (req, res) => {
+  try {
+    if (!db.pool) {
+      return res.status(500).json({ error: "Database is not connected" });
+    }
+    const { rows } = await db.pool.query(
+      "SELECT data, mimetype, filename FROM files WHERE id = $1",
+      [req.params.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "File not found" });
+    }
+    const file = rows[0];
+    const filename = file.filename || "file";
+    const asciiName = filename
+      .replace(/[^\x20-\x7E]/g, "_")
+      .replace(/["\r\n]/g, "_");
+    res.setHeader("Content-Type", file.mimetype || "application/octet-stream");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+    );
+    res.send(file.data);
+  } catch (err) {
+    // e.g. an invalid UUID in :id: same answer as an unknown id.
+    res.status(404).json({ error: "File not found" });
+  }
+});
 // Back-compat: the old code served a relative "images" folder at "/".
 const legacyImages = path.join(__dirname, "images");
 if (fs.existsSync(legacyImages)) app.use("/", express.static(legacyImages));

@@ -16,17 +16,11 @@ export function Admin2() {
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
-  let [dbConnected, setDbConnected] = useState(null); // null = unknown yet
 
   // const filteredCars = newcars.filter((car) => {
   //   return car.owner._id === id;
   // });
   useEffect(() => {
-    // DB status for the visible banner below.
-    api
-      .get("/api/health")
-      .then((res) => setDbConnected(res.data && res.data.db === "connected"))
-      .catch(() => setDbConnected(false));
     api
       .get(baseURL1)
       .then((response) => {
@@ -127,12 +121,6 @@ export function Admin2() {
                 {/* </div> */}
               </div>
             </div>
-            {dbConnected === false && (
-              <div className="admin-notice">
-                قاعدة البيانات غير متصلة - راجع MONGO_URI في إعدادات Render
-                وتأكد من السماح لـ 0.0.0.0/0 في Network Access على Atlas
-              </div>
-            )}
             <div className="search-bar">
               <input
                 type="text"
