@@ -182,7 +182,10 @@ if (!MONGO_URI) {
   }
   console.log("[db] connecting to:", dbScheme + "://" + dbHost);
   mongoose
-    .connect(MONGO_URI)
+    // family: 4 forces IPv4. Atlas hostnames can resolve to IPv6 addresses
+    // and the Vercel runtime drops those connections (TLS handshake hangs
+    // until timeout), so resolve/connect over IPv4 only.
+    .connect(MONGO_URI, { family: 4 })
     .then(() => console.log("DB Connected"))
     .catch((err) => {
       console.error("[db] connection failed:", err.name, "-", err.message);
