@@ -185,7 +185,9 @@ if (!MONGO_URI) {
   // sometimes hangs for 10+ seconds), so one failed attempt must not leave
   // the instance dead. Retry in the background with backoff until the
   // connection succeeds, and re-queue a retry if it drops later.
-  // serverSelectionTimeoutMS 60000 gives a slow TCP attempt more time.
+  // Long timeouts: the TLS handshake to Atlas often stalls for 30+ seconds
+  // (TCP itself connects in ~150 ms), so each attempt gets 60 s per socket
+  // (connectTimeoutMS) and 120 s to select a server before giving up.
   const RETRY_DELAYS = [5000, 10000, 20000, 30000];
   let retryCount = 0;
   const connectWithRetry = () => {
@@ -195,7 +197,7 @@ if (!MONGO_URI) {
       // family: 4 forces IPv4. Atlas hostnames can resolve to IPv6 addresses
       // and the Vercel runtime drops those connections (TLS handshake hangs
       // until timeout), so resolve/connect over IPv4 only.
-      .connect(MONGO_URI, { family: 4, serverSelectionTimeoutMS: 60000 })
+      .connect(MONGO_URI, { family: 4, serverSelectionTimeoutMS: 120000, connectTimeoutMS: 60000 })
       .then(() => {
         retryCount = 0;
         console.log("DB Connected");
