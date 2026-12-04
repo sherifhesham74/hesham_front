@@ -181,23 +181,46 @@ if (!MONGO_URI) {
     // keep the placeholders above; mongoose.connect will report the failure
   }
   console.log("[db] connecting to:", dbScheme + "://" + dbHost);
-  mongoose
-    // family: 4 forces IPv4. Atlas hostnames can resolve to IPv6 addresses
-    // and the Vercel runtime drops those connections (TLS handshake hangs
-    // until timeout), so resolve/connect over IPv4 only.
-    .connect(MONGO_URI, { family: 4 })
-    .then(() => console.log("DB Connected"))
-    .catch((err) => {
-      console.error("[db] connection failed:", err.name, "-", err.message);
-      const servers = err && err.reason && err.reason.servers;
-      if (servers) {
-        const entries = servers instanceof Map ? [...servers] : Object.entries(servers);
-        for (const [address, desc] of entries) {
-          const e = desc && desc.error;
-          console.error("[db] server", address, "->", e ? e.name + ": " + e.message : "no error detail");
+  // Reconnect loop: the Vercel -> Atlas TCP path is flaky (a connect attempt
+  // sometimes hangs for 10+ seconds), so one failed attempt must not leave
+  // the instance dead. Retry in the background with backoff until the
+  // connection succeeds, and re-queue a retry if it drops later.
+  // serverSelectionTimeoutMS 60000 gives a slow TCP attempt more time.
+  const RETRY_DELAYS = [5000, 10000, 20000, 30000];
+  let retryCount = 0;
+  const connectWithRetry = () => {
+    const state = mongoose.connection.readyState;
+    if (state === 1 || state === 2) return; // already connected/connecting
+    mongoose
+      // family: 4 forces IPv4. Atlas hostnames can resolve to IPv6 addresses
+      // and the Vercel runtime drops those connections (TLS handshake hangs
+      // until timeout), so resolve/connect over IPv4 only.
+      .connect(MONGO_URI, { family: 4, serverSelectionTimeoutMS: 60000 })
+      .then(() => {
+        retryCount = 0;
+        console.log("DB Connected");
+      })
+      .catch((err) => {
+        console.error("[db] connection failed:", err.name, "-", err.message);
+        const servers = err && err.reason && err.reason.servers;
+        if (servers) {
+          const entries = servers instanceof Map ? [...servers] : Object.entries(servers);
+          for (const [address, desc] of entries) {
+            const e = desc && desc.error;
+            console.error("[db] server", address, "->", e ? e.name + ": " + e.message : "no error detail");
+          }
         }
-      }
-    });
+        const delay = RETRY_DELAYS[Math.min(retryCount, RETRY_DELAYS.length - 1)];
+        retryCount += 1;
+        console.log("[db] retrying in", delay / 1000, "s (attempt", retryCount + ")");
+        setTimeout(connectWithRetry, delay);
+      });
+  };
+  mongoose.connection.on("disconnected", () => {
+    console.log("[db] connection lost - will retry");
+    setTimeout(connectWithRetry, 5000);
+  });
+  connectWithRetry();
 
   // Startup network self-test: pinpoint whether DNS, TCP or TLS is hanging
   // between this function and Atlas. Logs hostnames and timings only -
