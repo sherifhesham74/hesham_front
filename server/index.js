@@ -14,9 +14,11 @@ const fs = require("fs");
 const cors = require("cors");
 require("dotenv").config();
 
-// PostgreSQL connection (pg Pool, DATABASE_URL env var). Requiring this
-// module starts the non-blocking connect + schema setup; see server/db.js.
+// Supabase PostgREST health + connection state (HTTPS/443, see
+// server/db.js). Requiring this module starts the non-blocking health
+// probe; see server/db.js.
 const db = require("./db");
+const rest = require("./supabase");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -70,20 +72,21 @@ app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true, credential
 app.use(fileUpload());
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// Serve files stored in Postgres (see server/utils/imageUpload.js).
+// Serve files stored in Supabase (see server/utils/imageUpload.js).
 // Uploads saved under /uploads are ephemeral on Vercel, so they 404 on
 // later requests; files in the database survive across requests. This
 // route must be registered before the SPA fallback below, or /files/<id>
 // would return the React app instead of the file bytes.
 app.get("/files/:id", async (req, res) => {
   try {
-    if (!db.pool) {
+    if (!rest.isConfigured()) {
       return res.status(500).json({ error: "Database is not connected" });
     }
-    const { rows } = await db.pool.query(
-      "SELECT data, mimetype, filename FROM files WHERE id = $1",
-      [req.params.id]
-    );
+    const rows = await rest.select("files", {
+      columns: "id,data,mimetype,filename",
+      filters: { id: rest.eq(req.params.id) },
+      limit: 1,
+    });
     if (rows.length === 0) {
       return res.status(404).json({ error: "File not found" });
     }
@@ -97,7 +100,9 @@ app.get("/files/:id", async (req, res) => {
       "Content-Disposition",
       `attachment; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(filename)}`
     );
-    res.send(file.data);
+    // `data` is base64 TEXT in the files table (PostgREST cannot move
+    // raw BYTEA); decode it back to the original bytes.
+    res.send(Buffer.from(file.data || "", "base64"));
   } catch (err) {
     // e.g. an invalid UUID in :id: same answer as an unknown id.
     res.status(404).json({ error: "File not found" });

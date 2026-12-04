@@ -30,7 +30,6 @@
     "jsonwebtoken": "^9.0.0",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
-    "pg": "^8.13.0",
     "react": "^18.2.0",
     "react-bootstrap": "^2.7.2",
     "react-card-slider-component": "^1.0.9",

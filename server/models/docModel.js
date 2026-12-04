@@ -1,4 +1,4 @@
-// Shared data-access helper: one Postgres table per old Mongo collection.
+// Shared data-access helper: one Supabase table per old Mongo collection.
 //
 // Each row is { id UUID, doc JSONB, created_at } and the API-facing shape
 // is { _id: <uuid>, ...doc, __v: 0 } - the same JSON Mongoose returned
@@ -8,15 +8,22 @@
 // structurally identical: find, findOne, findById, create, updateOne,
 // deleteOne, plus findWithOwner / findByIdWithOwner for .populate("owner")
 // and signup / login for the account models.
-const { pool } = require("../db");
+//
+// Storage access is PostgREST over HTTPS (server/supabase.js), NOT a
+// direct Postgres connection: Vercel's serverless functions cannot reach
+// database ports from this account (TCP/TLS stalls on 5432/6543, and the
+// direct Supabase host is IPv6-only on the free tier). See supabase.js.
+const rest = require("../supabase");
 const bcrypt = require("bcryptjs");
 const validator = require("validator");
 
-function requirePool() {
-  if (!pool) {
-    throw new Error("Database is not connected (DATABASE_URL is not set)");
+function requireRest() {
+  if (!rest.isConfigured()) {
+    throw new Error(
+      "Database is not connected (SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set)"
+    );
   }
-  return pool;
+  return rest;
 }
 
 // Serialize one row exactly like a Mongoose document serializes to JSON.
@@ -106,41 +113,44 @@ function createDocModel(table, options = {}) {
   }
 
   async function find() {
-    const { rows } = await requirePool().query(
-      `SELECT id, doc FROM ${table} ORDER BY created_at ASC, id ASC`
-    );
+    const rows = await requireRest().select(table, {
+      order: "created_at.asc,id.asc",
+      // PostgREST caps rows per request (Supabase default 1000); ask for
+      // the max explicitly so a list is not silently truncated below it.
+      limit: 1000,
+    });
     return rows.map(toDoc);
   }
 
   // Exact match on document fields, e.g. findOne({ email }).
+  // PostgREST JSONB lookup: doc->>email=eq.<value>.
   async function findOne(filter) {
-    const { rows } = await requirePool().query(
-      `SELECT id, doc FROM ${table} WHERE doc @> $1::jsonb LIMIT 1`,
-      [JSON.stringify(filter || {})]
-    );
+    const filters = {};
+    for (const [key, value] of Object.entries(filter || {})) {
+      filters[`doc->>${key}`] = rest.eq(String(value));
+    }
+    const rows = await requireRest().select(table, { filters, limit: 1 });
     return toDoc(rows[0]);
   }
 
   // Accepts a bare id string or { _id } like the old Mongoose calls did.
   async function findById(id) {
     const raw = id && typeof id === "object" ? id._id : id;
-    const { rows } = await requirePool().query(
-      `SELECT id, doc FROM ${table} WHERE id = $1`,
-      [raw]
-    );
+    const rows = await requireRest().select(table, {
+      filters: { id: rest.eq(raw) },
+      limit: 1,
+    });
     return toDoc(rows[0]);
   }
 
   async function create(data) {
     const doc = sanitize(data);
     try {
-      const { rows } = await requirePool().query(
-        `INSERT INTO ${table} (doc) VALUES ($1::jsonb) RETURNING id, doc`,
-        [JSON.stringify(doc)]
-      );
+      const rows = await requireRest().insert(table, { doc });
       return toDoc(rows[0]);
     } catch (err) {
-      // Unique-email backstop (users/admins): same message the signup
+      // Unique-email backstop (users/admins): PostgREST answers 409 with
+      // code 23505 on a unique-index violation — same message the signup
       // duplicate check throws, so a race still reports "Email already in use".
       if (err && err.code === "23505") throw new Error("Email already in use");
       throw err;
@@ -151,12 +161,12 @@ function createDocModel(table, options = {}) {
   // replaced), _id cannot be changed, and the result carries the same shape.
   async function updateOne(filter, update) {
     const raw = filter && typeof filter === "object" ? filter._id : filter;
-    const db = requirePool();
-    const { rows } = await db.query(
-      `SELECT id, doc FROM ${table} WHERE id = $1`,
-      [raw]
-    );
-    if (rows.length === 0) {
+    const db = requireRest();
+    const existing = await db.select(table, {
+      filters: { id: rest.eq(raw) },
+      limit: 1,
+    });
+    if (existing.length === 0) {
       return {
         acknowledged: true,
         matchedCount: 0,
@@ -165,15 +175,12 @@ function createDocModel(table, options = {}) {
         upsertedId: null,
       };
     }
-    const oldDoc = rows[0].doc;
+    const oldDoc = existing[0].doc;
     const patch = sanitize(update);
     const merged = { ...oldDoc, ...patch };
     const changed = JSON.stringify(merged) !== JSON.stringify(oldDoc);
     if (changed) {
-      await db.query(`UPDATE ${table} SET doc = $1::jsonb WHERE id = $2`, [
-        JSON.stringify(merged),
-        rows[0].id,
-      ]);
+      await db.update(table, { id: rest.eq(existing[0].id) }, { doc: merged });
     }
     return {
       acknowledged: true,
@@ -186,11 +193,8 @@ function createDocModel(table, options = {}) {
 
   async function deleteOne(filter) {
     const raw = filter && typeof filter === "object" ? filter._id : filter;
-    const { rowCount } = await requirePool().query(
-      `DELETE FROM ${table} WHERE id = $1`,
-      [raw]
-    );
-    return { acknowledged: true, deletedCount: rowCount };
+    const rows = await requireRest().del(table, { id: rest.eq(raw) });
+    return { acknowledged: true, deletedCount: rows.length };
   }
 
   // Replace a stored owner id with the referenced CarsShop document,
@@ -207,10 +211,10 @@ function createDocModel(table, options = {}) {
     ];
     let shops = {};
     if (ids.length > 0) {
-      const { rows } = await requirePool().query(
-        "SELECT id, doc FROM carsshops WHERE id = ANY($1::uuid[])",
-        [ids]
-      );
+      const rows = await requireRest().select("carsshops", {
+        filters: { id: rest.inList(ids) },
+        limit: 1000,
+      });
       shops = Object.fromEntries(rows.map((r) => [r.id, toDoc(r)]));
     }
     return list.map((d) => {

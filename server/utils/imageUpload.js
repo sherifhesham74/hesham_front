@@ -1,12 +1,15 @@
 const cloudinary = require("../config/cloudinary");
-const { pool } = require("../db");
+const rest = require("../supabase");
 
-// Uploaded file bytes are stored in Postgres (the `files` table) and
-// served back by GET /files/:id. On Vercel the function filesystem is
-// read-only except /tmp, which disappears between requests, so files
-// saved under server/uploads/ (or /tmp/uploads) 404 on later downloads.
-// The database is the durable store. When Cloudinary is configured,
-// uploads go there first, exactly as before.
+// Uploaded file bytes are stored in Supabase (the `files` table, as
+// base64 TEXT) and served back by GET /files/:id. On Vercel the function
+// filesystem is read-only except /tmp, which disappears between requests,
+// so files saved under server/uploads/ (or /tmp/uploads) 404 on later
+// downloads. The database is the durable store. When Cloudinary is
+// configured, uploads go there first, exactly as before.
+// (The files table used to hold BYTEA via a direct Postgres connection;
+// PostgREST over HTTPS cannot move raw bytes, so the column is now TEXT
+// holding base64. GET /files/:id decodes it back to bytes.)
 // express-fileupload (busboy) decodes multipart filenames as Latin-1, so
 // a UTF-8 filename (e.g. Arabic) arrives mojibake'd. Recover the original
 // when the Latin-1 bytes form valid UTF-8; otherwise keep the name as-is
@@ -19,13 +22,16 @@ function fixMultipartFilename(name) {
 }
 
 async function storeFile(buffer, mimetype, filename) {
-  if (!pool) {
-    throw new Error("Database is not connected (DATABASE_URL is not set)");
+  if (!rest.isConfigured()) {
+    throw new Error(
+      "Database is not connected (SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set)"
+    );
   }
-  const { rows } = await pool.query(
-    "INSERT INTO files (data, mimetype, filename) VALUES ($1, $2, $3) RETURNING id",
-    [buffer, mimetype || "application/octet-stream", filename || "file"]
-  );
+  const rows = await rest.insert("files", {
+    data: buffer.toString("base64"),
+    mimetype: mimetype || "application/octet-stream",
+    filename: filename || "file",
+  });
   return `/files/${rows[0].id}`;
 }
 

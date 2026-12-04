@@ -11,11 +11,10 @@
     "jsonwebtoken": "^9.0.0",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
-    "pg": "^8.13.0",
     "stripe": "^11.13.0",
     "validator": "^13.9.0"
   },
-  "description": "Hesham Sultan - Express + PostgreSQL API",
+  "description": "Hesham Sultan - Express + Supabase PostgREST API",
   "engines": {
     "node": "20.x"
   },
