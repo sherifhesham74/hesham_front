@@ -1,16 +1,7 @@
 {
-  "name": "hesham-server",
-  "version": "1.0.0",
-  "description": "Hesham Sultan - Express + Mongoose API",
-  "main": "index.js",
-  "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js"
-  },
-  "keywords": [],
   "author": "",
-  "license": "ISC",
   "dependencies": {
+    "bcryptjs": "^2.4.3",
     "cloudinary": "^1.35.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
@@ -18,14 +9,23 @@
     "express": "^4.18.2",
     "express-fileupload": "^1.4.0",
     "jsonwebtoken": "^9.0.0",
-    "mongoose": "^8.24.12",
     "morgan": "^1.10.0",
     "multer": "^1.4.5-lts.1",
+    "pg": "^8.13.0",
     "stripe": "^11.13.0",
-    "validator": "^13.9.0",
-    "bcryptjs": "^2.4.3"
+    "validator": "^13.9.0"
   },
+  "description": "Hesham Sultan - Express + PostgreSQL API",
   "engines": {
     "node": "20.x"
-  }
+  },
+  "keywords": [],
+  "license": "ISC",
+  "main": "index.js",
+  "name": "hesham-server",
+  "scripts": {
+    "dev": "node --watch index.js",
+    "start": "node index.js"
+  },
+  "version": "1.0.0"
 }

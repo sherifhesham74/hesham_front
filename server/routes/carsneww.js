@@ -4,11 +4,12 @@ const carsnewwModel=require("../models/carsneww")
 router.use(express.json());
 const upload=require("../middleware/multer");
 const { resolveImage } = require("../utils/imageUpload");
+const { isValidOwner } = require("../models/docModel");
 const cloudinary = require("../config/cloudinary");
 
 router.get("/",async(req,res)=>{
     try {
-        const posts=await carsnewwModel.find().populate("owner")
+        const posts=await carsnewwModel.findWithOwner()
         res.json(posts)
     } catch (error) {
         res.status(500).json([])  
@@ -17,9 +18,8 @@ router.get("/",async(req,res)=>{
 
 router.get("/:id",async (req,res)=>{
     try {
-        const post=await carsnewwModel.findById({_id:req.params.id}).populate("owner")
+        const post=await carsnewwModel.findByIdWithOwner({_id:req.params.id})
         res.json(post)
-        // res.download(post)
     } catch (error) {
         res.status(500).json({ error: error.message })
         
@@ -30,17 +30,15 @@ router.post("/", async (req, res) => {
   try {
     const imageUrl = await resolveImage(req);
     const data = { ...req.body };
-    if (!data.owner || data.owner === "undefined" || data.owner === "null" || !mongoose.Types.ObjectId.isValid(data.owner)) delete data.owner;
+    if (!isValidOwner(data.owner)) delete data.owner;
     if (imageUrl) data.image = [imageUrl];
     else if (!data.image) delete data.image;
-    const newPost = await carsnewwModel(data);
-    await newPost.save();
+    const newPost = await carsnewwModel.create(data);
     res.status(201).json(newPost);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
-
 
 router.put("/:id",async(req,res)=>{
 try {

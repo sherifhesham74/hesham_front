@@ -7,13 +7,16 @@ if (!_buffer.SlowBuffer) {
   _buffer.SlowBuffer = class SlowBuffer extends _buffer.Buffer {};
 }
 const express = require("express");
-const mongoose = require("mongoose");
 const morgan = require("morgan");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 const fs = require("fs");
 const cors = require("cors");
 require("dotenv").config();
+
+// PostgreSQL connection (pg Pool, DATABASE_URL env var). Requiring this
+// module starts the non-blocking connect + schema setup; see server/db.js.
+const db = require("./db");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,9 +42,6 @@ if (clientBuild) {
       "Run `npm run build` (repo root) to serve the frontend."
   );
 }
-// Fail fast instead of hanging: without a DB connection Mongoose would
-// otherwise buffer queries indefinitely (data routes never respond).
-mongoose.set("bufferCommands", false);
 const fileUpload = require("express-fileupload");
 
 const usersRouter = require("./routes/user");
@@ -75,11 +75,10 @@ if (fs.existsSync(legacyImages)) app.use("/", express.static(legacyImages));
 
 // --- health / root (JSON, works even with no DB) ---
 app.get("/api/health", (req, res) => {
-  const states = ["disconnected", "connected", "connecting", "disconnecting"];
   res.json({
     ok: true,
     status: "ok",
-    db: states[mongoose.connection.readyState] || "unknown",
+    db: db.getStatus(),
     uptime: Math.round(process.uptime()),
   });
 });
@@ -121,8 +120,8 @@ const carsusedModel = require("./models/carsused");
 app.get("/memos", async (req, res) => {
   try {
     const [a, b] = await Promise.all([
-      carsnewModel.find().populate("owner"),
-      carsusedModel.find().populate("owner"),
+      carsnewModel.findWithOwner(),
+      carsusedModel.findWithOwner(),
     ]);
     res.json([...a, ...b]);
   } catch (error) {
@@ -160,126 +159,6 @@ if (clientBuild) {
   app.get("*", (req, res) => res.sendFile(path.join(clientBuild, "index.html")));
 } else {
   console.warn("[server] client build not found - run `npm run build` at repo root to serve the frontend.");
-}
-
-// --- database: non-blocking, never crashes the server when unset/unreachable ---
-const MONGO_URI = process.env.MONGO_URI;
-if (!MONGO_URI) {
-  console.warn("[db] MONGO_URI is not set - starting without a database. /api/health will report db: disconnected and data routes will return 500s until it is set.");
-} else {
-  // Diagnostic logging only: NEVER log MONGO_URI itself - it contains the
-  // database password. Log just the scheme + hostname (public Atlas endpoint)
-  // and the driver's per-server failure reasons, so a bad host, DNS failure,
-  // TLS problem, IP block or bad auth can be told apart.
-  let dbHost = "<invalid MONGO_URI format>";
-  let dbScheme = "<unknown>";
-  try {
-    const parsed = new URL(MONGO_URI);
-    dbHost = parsed.hostname;
-    dbScheme = parsed.protocol.replace(":", "");
-  } catch (_) {
-    // keep the placeholders above; mongoose.connect will report the failure
-  }
-  console.log("[db] connecting to:", dbScheme + "://" + dbHost);
-  // Reconnect loop: the Vercel -> Atlas TCP path is flaky (a connect attempt
-  // sometimes hangs for 10+ seconds), so one failed attempt must not leave
-  // the instance dead. Retry in the background with backoff until the
-  // connection succeeds, and re-queue a retry if it drops later.
-  // Long timeouts: the TLS handshake to Atlas often stalls for 30+ seconds
-  // (TCP itself connects in ~150 ms), so each attempt gets 60 s per socket
-  // (connectTimeoutMS) and 120 s to select a server before giving up.
-  const RETRY_DELAYS = [5000, 10000, 20000, 30000];
-  let retryCount = 0;
-  const connectWithRetry = () => {
-    const state = mongoose.connection.readyState;
-    if (state === 1 || state === 2) return; // already connected/connecting
-    mongoose
-      // family: 4 forces IPv4. Atlas hostnames can resolve to IPv6 addresses
-      // and the Vercel runtime drops those connections (TLS handshake hangs
-      // until timeout), so resolve/connect over IPv4 only.
-      .connect(MONGO_URI, { family: 4, serverSelectionTimeoutMS: 120000, connectTimeoutMS: 60000 })
-      .then(() => {
-        retryCount = 0;
-        console.log("DB Connected");
-      })
-      .catch((err) => {
-        console.error("[db] connection failed:", err.name, "-", err.message);
-        const servers = err && err.reason && err.reason.servers;
-        if (servers) {
-          const entries = servers instanceof Map ? [...servers] : Object.entries(servers);
-          for (const [address, desc] of entries) {
-            const e = desc && desc.error;
-            console.error("[db] server", address, "->", e ? e.name + ": " + e.message : "no error detail");
-          }
-        }
-        const delay = RETRY_DELAYS[Math.min(retryCount, RETRY_DELAYS.length - 1)];
-        retryCount += 1;
-        console.log("[db] retrying in", delay / 1000, "s (attempt", retryCount + ")");
-        setTimeout(connectWithRetry, delay);
-      });
-  };
-  mongoose.connection.on("disconnected", () => {
-    console.log("[db] connection lost - will retry");
-    setTimeout(connectWithRetry, 5000);
-  });
-  connectWithRetry();
-
-  // Startup network self-test: pinpoint whether DNS, TCP or TLS is hanging
-  // between this function and Atlas. Logs hostnames and timings only -
-  // never the connection string or password.
-  (async () => {
-    try {
-      const dns = require("dns").promises;
-      const net = require("net");
-      const https = require("https");
-      try {
-        const srv = await dns.resolveSrv("_mongodb._tcp." + dbHost);
-        console.log("[net] SRV", dbHost, "->", JSON.stringify(srv.map((r) => r.name + ":" + r.port)));
-        const first = srv[0].name;
-        const addrs = await dns.lookup(first, { all: true });
-        console.log("[net] DNS", first, "->", JSON.stringify(addrs));
-        await new Promise((resolve) => {
-          const t0 = Date.now();
-          const sock = net.connect({ host: first, port: 27017, timeout: 8000 });
-          sock.on("connect", () => {
-            console.log("[net] TCP", first + ":27017", "OK in", Date.now() - t0, "ms");
-            sock.end();
-            resolve();
-          });
-          sock.on("timeout", () => {
-            console.log("[net] TCP", first + ":27017", "TIMEOUT after", Date.now() - t0, "ms");
-            sock.destroy();
-            resolve();
-          });
-          sock.on("error", (e) => {
-            console.log("[net] TCP", first + ":27017", "ERROR:", e.name, "-", e.message);
-            resolve();
-          });
-        });
-      } catch (e) {
-        console.log("[net] SRV/DNS failed:", e.name, "-", e.message);
-      }
-      await new Promise((resolve) => {
-        const t0 = Date.now();
-        const req = https.get("https://cloud.mongodb.com", { timeout: 8000 }, (res) => {
-          console.log("[net] HTTPS cloud.mongodb.com ->", res.statusCode, "in", Date.now() - t0, "ms");
-          res.resume();
-          resolve();
-        });
-        req.on("timeout", () => {
-          console.log("[net] HTTPS TIMEOUT");
-          req.destroy();
-          resolve();
-        });
-        req.on("error", (e) => {
-          console.log("[net] HTTPS ERROR:", e.name, "-", e.message);
-          resolve();
-        });
-      });
-    } catch (e) {
-      console.log("[net] self-test error:", e.message);
-    }
-  })();
 }
 
 // Export the app for serverless (Vercel) use, and only listen when run

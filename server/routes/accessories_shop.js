@@ -4,6 +4,7 @@ const accessShopModel=require("../models/accessories_shop")
 router.use(express.json());
 const upload=require("../middleware/multer");
 const { resolveImage } = require("../utils/imageUpload");
+const { isValidOwner } = require("../models/docModel");
 const {
   signupAccessoriesShop,
   loginAccessoriesShop,
@@ -36,11 +37,10 @@ router.post("/", async (req, res) => {
   try {
     const imageUrl = await resolveImage(req);
     const data = { ...req.body };
-    if (!data.owner || data.owner === "undefined" || data.owner === "null" || !mongoose.Types.ObjectId.isValid(data.owner)) delete data.owner;
+    if (!isValidOwner(data.owner)) delete data.owner;
     if (imageUrl) data.image = [imageUrl];
     else if (!data.image) delete data.image;
-    const newPost = await accessShopModel(data);
-    await newPost.save();
+    const newPost = await accessShopModel.create(data);
     res.status(201).json(newPost);
   } catch (error) {
     res.status(500).json({ error: error.message });

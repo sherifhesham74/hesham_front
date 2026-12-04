@@ -1,20 +1,5 @@
-const mongoose=require("mongoose");
-
-const maintainSchema=new mongoose.Schema({
-    image: Array,
-    id:Number,
-    name:String,
-    model:String,
-    price:Date,
-    transmission:String,
-    motor:Number,
-    color:String,
-    year:Number,
-    shopName:String,
-
-
-    // owner:{type:mongoose.Schema.Types.ObjectId , ref:"CarsShop"}
-})
-
-maintainModel=new mongoose.model("maintain",maintainSchema)
-module.exports = maintainModel;
+// maintain — archive (was a Mongoose model "maintain").
+// Fields: image, id, name, model, price (Date), transmission, motor,
+// color, year, shopName. (No owner field, same as before.)
+const { createDocModel, CAR_FIELDS } = require("./docModel");
+module.exports = createDocModel("maintain", { fields: CAR_FIELDS });

@@ -1,60 +1,7 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const validator = require("validator");
-
-const adminSchema = new mongoose.Schema({
-  email: {
-    type: String,
-    required: true,
-    unique: true,
-  },
-  password: {
-    type: String,
-    required: true,
-  }
-});
-
-// static signup method
-adminSchema.statics.signup = async function (email, password) {
-  // validation
-  if (!email || !password) {
-    throw Error("All fields must be filled");
-  }
-  if (!validator.isEmail(email)) {
-    throw Error("Email not valid");
-  }
-  if (!validator.isStrongPassword(password)) {
-    throw Error("Password not strong enough");
-  }
-  const exists = await this.findOne({ email });
-  if (exists) {
-    throw Error("Email already in use");
-  }
-  const salt = await bcrypt.genSalt(10);
-  const hash = await bcrypt.hash(password, salt);
-  const admin = await this.create({ email, password: hash });
-
-  return admin;
-};
-
-// static login method
-adminSchema.statics.login = async function (email, password) {
-  if (!email || !password) {
-    throw Error("All fields must be filled");
-  }
-
-  const admin = await this.findOne({ email });
-  if (!admin) {
-    throw Error("Incorrect email");
-  }
-
-  const match = await bcrypt.compare(password, admin.password);
-  if (!match) {
-    throw Error("Incorrect password");
-  }
-
-  return admin;
-};
-
-adminModel = new mongoose.model("Admin", adminSchema);
-module.exports = adminModel;
+// admin — admins (was a Mongoose model "Admin").
+// Fields: email (unique, required), password (required, bcrypt hash).
+// signup/login are the same validations and error messages as the old
+// Mongoose statics; email uniqueness is enforced by a Postgres unique
+// index as well as the duplicate check.
+const { createDocModel, ADMIN_FIELDS } = require("./docModel");
+module.exports = createDocModel("admins", { auth: true, fields: ADMIN_FIELDS });

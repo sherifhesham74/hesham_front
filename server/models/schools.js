@@ -1,19 +1,5 @@
-const mongoose=require("mongoose");
-
-const schoolsSchema=new mongoose.Schema({
-    image: Array,
-    id:Number,
-    name:String,
-    model:String,
-    price:Date,
-    transmission:String,
-    motor:Number,
-    color:String,
-    year:Number,
-    shopName:String,
-    // owner:{type:mongoose.Schema.Types.ObjectId , ref:"CarsShop"}
-
-})
-
-schoolsModel=new mongoose.model("schools",schoolsSchema)
-module.exports = schoolsModel;
+// schools — cases register (was a Mongoose model "schools").
+// Fields: image, id, name, model, price (Date), transmission, motor,
+// color, year, shopName. (No owner field, same as before.)
+const { createDocModel, CAR_FIELDS } = require("./docModel");
+module.exports = createDocModel("schools", { fields: CAR_FIELDS });

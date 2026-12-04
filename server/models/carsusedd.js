@@ -1,20 +1,5 @@
-const mongoose=require("mongoose");
-
-const carsUseddSchema=new mongoose.Schema({
-    image: Array,
-    id:Number,
-    name:String,
-    model:String,
-    price:Date,
-    transmission:String,
-    motor:Number,
-    color:String,
-    year:Number,
-    shopName:String,
-
-
-    owner:{type:mongoose.Schema.Types.ObjectId , ref:"CarsShop"}
-})
-
-carsUseddModel=new mongoose.model("carsusedd",carsUseddSchema)
-module.exports = carsUseddModel;
+// carsusedd — clients register (was a Mongoose model "carsusedd").
+// Fields: image, id, name, model, price (Date), transmission, motor,
+// color, year, shopName, owner (ref to a CarsShop document).
+const { createDocModel, CAR_FIELDS_WITH_OWNER } = require("./docModel");
+module.exports = createDocModel("carsusedd", { fields: CAR_FIELDS_WITH_OWNER });
