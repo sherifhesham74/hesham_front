@@ -198,6 +198,63 @@ if (!MONGO_URI) {
         }
       }
     });
+
+  // Startup network self-test: pinpoint whether DNS, TCP or TLS is hanging
+  // between this function and Atlas. Logs hostnames and timings only -
+  // never the connection string or password.
+  (async () => {
+    try {
+      const dns = require("dns").promises;
+      const net = require("net");
+      const https = require("https");
+      try {
+        const srv = await dns.resolveSrv("_mongodb._tcp." + dbHost);
+        console.log("[net] SRV", dbHost, "->", JSON.stringify(srv.map((r) => r.name + ":" + r.port)));
+        const first = srv[0].name;
+        const addrs = await dns.lookup(first, { all: true });
+        console.log("[net] DNS", first, "->", JSON.stringify(addrs));
+        await new Promise((resolve) => {
+          const t0 = Date.now();
+          const sock = net.connect({ host: first, port: 27017, timeout: 8000 });
+          sock.on("connect", () => {
+            console.log("[net] TCP", first + ":27017", "OK in", Date.now() - t0, "ms");
+            sock.end();
+            resolve();
+          });
+          sock.on("timeout", () => {
+            console.log("[net] TCP", first + ":27017", "TIMEOUT after", Date.now() - t0, "ms");
+            sock.destroy();
+            resolve();
+          });
+          sock.on("error", (e) => {
+            console.log("[net] TCP", first + ":27017", "ERROR:", e.name, "-", e.message);
+            resolve();
+          });
+        });
+      } catch (e) {
+        console.log("[net] SRV/DNS failed:", e.name, "-", e.message);
+      }
+      await new Promise((resolve) => {
+        const t0 = Date.now();
+        const req = https.get("https://cloud.mongodb.com", { timeout: 8000 }, (res) => {
+          console.log("[net] HTTPS cloud.mongodb.com ->", res.statusCode, "in", Date.now() - t0, "ms");
+          res.resume();
+          resolve();
+        });
+        req.on("timeout", () => {
+          console.log("[net] HTTPS TIMEOUT");
+          req.destroy();
+          resolve();
+        });
+        req.on("error", (e) => {
+          console.log("[net] HTTPS ERROR:", e.name, "-", e.message);
+          resolve();
+        });
+      });
+    } catch (e) {
+      console.log("[net] self-test error:", e.message);
+    }
+  })();
 }
 
 // Export the app for serverless (Vercel) use, and only listen when run
