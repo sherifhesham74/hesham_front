@@ -94,7 +94,7 @@ const CAR_FIELDS = [
   "transmission", "motor", "color", "year", "shopName",
 ];
 const CAR_FIELDS_WITH_OWNER = [...CAR_FIELDS, "owner"];
-const USER_FIELDS = ["image", "fname", "lname", "phone", "email", "password", "adress"];
+const USER_FIELDS = ["image", "fname", "lname", "phone", "email", "password", "adress", "passkeys"];
 const ADMIN_FIELDS = ["email", "password"];
 const SHOP_FIELDS = [...CAR_FIELDS, "email", "password"];
 

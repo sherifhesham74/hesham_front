@@ -1,0 +1,326 @@
+// Passkey (WebAuthn / fingerprint) login for the Hesham Sultan site.
+//
+// An ADDITIONAL login method: password login (server/controllers/userAuth.js)
+// is untouched. A passkey is the phone's built-in platform authenticator
+// (fingerprint sensor); the private key never leaves the device, the server
+// only stores the public key.
+//
+// STATELESS challenges (Vercel serverless has no shared memory): the
+// options endpoint signs a short-lived JWT (5 minutes, same JWT_SECRET)
+// carrying { type, email, challenge }; the client sends it back with the
+// verify call and the server verifies the signature instead of storing
+// the challenge anywhere.
+//
+// Storage: each user's passkeys live in their `users` doc as a `passkeys`
+// array [{ id, publicKey (base64url), counter, transports, deviceType,
+// backedUp, createdAt }]. `passkeys` is in USER_FIELDS (docModel.js) so
+// updateOne() keeps it. Re-registering the same credential id replaces
+// the old entry; several passkeys per user are allowed.
+//
+// RP name / ID / origin: derived from CLIENT_URL (the canonical domain).
+// If CLIENT_URL is unset, the request's Origin header is used instead.
+// Passkeys are bound to this one domain by design.
+//
+// Library: @simplewebauthn/server 14.1.0 (see its .d.ts for the exact
+// shapes used here: generateRegistrationOptions takes userID as a
+// Uint8Array; verify*Response returns { verified, registrationInfo |
+// authenticationInfo }).
+const jwt = require("jsonwebtoken");
+const {
+  generateRegistrationOptions,
+  verifyRegistrationResponse,
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} = require("@simplewebauthn/server");
+const User = require("../models/user");
+const { createToken } = require("./userAuth");
+
+const RP_NAME = "هشام سلطان | المحامي بالنقض";
+const CHALLENGE_TTL_SECONDS = 300; // 5 minutes
+
+function getSecret() {
+  const secret = process.env.JWT_SECRET || process.env.SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  return secret;
+}
+
+// RP config for this request: origin is CLIENT_URL when set, else the
+// request Origin header, else the request's own host (local dev).
+function getRpConfig(req) {
+  const clientUrl = String(process.env.CLIENT_URL || "").replace(/\/+$/, "");
+  let origin = clientUrl;
+  if (!origin && req.headers.origin) {
+    origin = String(req.headers.origin).replace(/\/+$/, "");
+  }
+  if (!origin) {
+    origin = `${req.protocol}://${req.get("host")}`;
+  }
+  let rpID = "";
+  try {
+    rpID = new URL(origin).hostname;
+  } catch (_) {
+    rpID = req.hostname || "localhost";
+  }
+  return { rpName: RP_NAME, rpID, origin };
+}
+
+// --- stateless challenge token (JWT, 5 min) ---
+function signChallenge({ type, email, challenge }) {
+  return jwt.sign({ type, email, challenge }, getSecret(), {
+    expiresIn: CHALLENGE_TTL_SECONDS,
+  });
+}
+
+function readChallengeToken(token, expectedType) {
+  const decoded = jwt.verify(token, getSecret());
+  if (
+    !decoded ||
+    decoded.type !== expectedType ||
+    !decoded.email ||
+    !decoded.challenge
+  ) {
+    throw new Error("Invalid challenge token");
+  }
+  return decoded;
+}
+
+// --- auth for the registration endpoints ---
+// The frontend keeps its login token in localStorage `authToken` and sends
+// it as Authorization: Bearer <token> (the old authMiddleware only reads
+// the `jwt` cookie, which this frontend never sets, so it cannot be used
+// here). Falls back to the cookie for compatibility.
+async function requireBearerUser(req, res) {
+  const header = req.headers.authorization || "";
+  const cookieToken = req.cookies && req.cookies.jwt;
+  const token = header.startsWith("Bearer ") ? header.slice(7) : cookieToken;
+  if (!token) {
+    res.status(401).json({ error: "Authentication required" });
+    return null;
+  }
+  let decoded;
+  try {
+    decoded = jwt.verify(token, getSecret());
+  } catch (_) {
+    res.status(401).json({ error: "Invalid or expired token" });
+    return null;
+  }
+  if (!decoded || !decoded._id) {
+    res.status(401).json({ error: "Invalid or expired token" });
+    return null;
+  }
+  const user = await User.findById(decoded._id);
+  if (!user) {
+    res.status(401).json({ error: "Invalid or expired token" });
+    return null;
+  }
+  return user;
+}
+
+// --- passkey storage (base64url public key <-> Uint8Array for the lib) ---
+function toStoredPasskey(registrationInfo) {
+  const cred = registrationInfo.credential;
+  return {
+    id: cred.id,
+    publicKey: Buffer.from(cred.publicKey).toString("base64url"),
+    counter: cred.counter,
+    transports: cred.transports || [],
+    deviceType: registrationInfo.credentialDeviceType,
+    backedUp: registrationInfo.credentialBackedUp,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+function toWebAuthnCredential(stored) {
+  return {
+    id: stored.id,
+    publicKey: Buffer.from(stored.publicKey, "base64url"),
+    counter: stored.counter,
+    transports: stored.transports,
+  };
+}
+
+function getPasskeys(user) {
+  return Array.isArray(user.passkeys) ? user.passkeys : [];
+}
+
+// POST /users/passkey/register/options — auth required.
+// Returns registration options + the signed challenge token.
+async function passkeyRegisterOptions(req, res) {
+  try {
+    const user = await requireBearerUser(req, res);
+    if (!user) return; // 401 already sent
+    const { rpName, rpID } = getRpConfig(req);
+    const existing = getPasskeys(user);
+    const options = await generateRegistrationOptions({
+      rpName,
+      rpID,
+      userName: user.email,
+      userID: new TextEncoder().encode(user._id),
+      userDisplayName: user.email,
+      attestationType: "none",
+      excludeCredentials: existing.map((p) => ({
+        id: p.id,
+        transports: p.transports,
+      })),
+      authenticatorSelection: {
+        authenticatorAttachment: "platform",
+        residentKey: "preferred",
+        userVerification: "preferred",
+      },
+    });
+    const challengeToken = signChallenge({
+      type: "passkey-reg",
+      email: user.email,
+      challenge: options.challenge,
+    });
+    res.json({ options, challengeToken });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "تعذّر إنشاء خيارات التسجيل" });
+  }
+}
+
+// POST /users/passkey/register/verify — auth required.
+// Body: { attestationResponse, challengeToken }.
+async function passkeyRegisterVerify(req, res) {
+  try {
+    const user = await requireBearerUser(req, res);
+    if (!user) return; // 401 already sent
+    const { attestationResponse, challengeToken } = req.body || {};
+    if (!attestationResponse || !challengeToken) {
+      return res.status(400).json({ error: "بيانات التسجيل غير مكتملة" });
+    }
+    let challenge;
+    try {
+      const decoded = readChallengeToken(challengeToken, "passkey-reg");
+      if (decoded.email !== user.email) {
+        return res.status(400).json({ error: "رمز التحقق غير صالح" });
+      }
+      challenge = decoded.challenge;
+    } catch (_) {
+      return res.status(400).json({ error: "انتهت صلاحية التسجيل، حاول مرة أخرى" });
+    }
+    const { rpID, origin } = getRpConfig(req);
+    let verification;
+    try {
+      verification = await verifyRegistrationResponse({
+        response: attestationResponse,
+        expectedChallenge: challenge,
+        expectedOrigin: origin,
+        expectedRPID: rpID,
+        requireUserVerification: true,
+      });
+    } catch (_) {
+      return res.status(400).json({ error: "تعذّر التحقق من البصمة، حاول مرة أخرى" });
+    }
+    if (!verification.verified || !verification.registrationInfo) {
+      return res.status(400).json({ error: "تعذّر التحقق من البصمة، حاول مرة أخرى" });
+    }
+    const stored = toStoredPasskey(verification.registrationInfo);
+    const list = getPasskeys(user).filter((p) => p.id !== stored.id);
+    list.push(stored);
+    await User.updateOne({ _id: user._id }, { passkeys: list });
+    res.json({ verified: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "تعذّر حفظ البصمة" });
+  }
+}
+
+// POST /users/passkey/login/options — no auth. Body: { email }.
+// 400 with an Arabic message when the account has no passkey yet.
+async function passkeyLoginOptions(req, res) {
+  try {
+    const { email } = req.body || {};
+    if (!email) {
+      return res.status(400).json({ error: "أدخل البريد الإلكتروني أولًا" });
+    }
+    const user = await User.findOne({ email });
+    const passkeys = user ? getPasskeys(user) : [];
+    if (!user || passkeys.length === 0) {
+      return res
+        .status(400)
+        .json({ error: "لم يتم تسجيل بصمة لهذا الحساب بعد" });
+    }
+    const { rpID } = getRpConfig(req);
+    const options = await generateAuthenticationOptions({
+      rpID,
+      allowCredentials: passkeys.map((p) => ({
+        id: p.id,
+        transports: p.transports,
+      })),
+      userVerification: "preferred",
+    });
+    const challengeToken = signChallenge({
+      type: "passkey-auth",
+      email: user.email,
+      challenge: options.challenge,
+    });
+    res.json({ options, challengeToken });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "تعذّر إنشاء خيارات الدخول" });
+  }
+}
+
+// POST /users/passkey/login/verify — no auth.
+// Body: { email, assertionResponse, challengeToken }.
+// Returns the SAME shape as password login: { email, token, id }.
+async function passkeyLoginVerify(req, res) {
+  try {
+    const { email, assertionResponse, challengeToken } = req.body || {};
+    if (!email || !assertionResponse || !challengeToken) {
+      return res.status(400).json({ error: "بيانات الدخول غير مكتملة" });
+    }
+    let challenge;
+    try {
+      const decoded = readChallengeToken(challengeToken, "passkey-auth");
+      if (decoded.email !== email) {
+        return res.status(400).json({ error: "رمز التحقق غير صالح" });
+      }
+      challenge = decoded.challenge;
+    } catch (_) {
+      return res.status(400).json({ error: "انتهت صلاحية الدخول، حاول مرة أخرى" });
+    }
+    const user = await User.findOne({ email });
+    const passkeys = user ? getPasskeys(user) : [];
+    const stored = passkeys.find((p) => p.id === assertionResponse.id);
+    if (!user || !stored) {
+      return res
+        .status(400)
+        .json({ error: "هذه البصمة غير مسجلة لهذا الحساب" });
+    }
+    const { rpID, origin } = getRpConfig(req);
+    let verification;
+    try {
+      verification = await verifyAuthenticationResponse({
+        response: assertionResponse,
+        expectedChallenge: challenge,
+        expectedOrigin: origin,
+        expectedRPID: rpID,
+        credential: toWebAuthnCredential(stored),
+        requireUserVerification: true,
+      });
+    } catch (_) {
+      return res.status(400).json({ error: "تعذّر التحقق من البصمة، حاول مرة أخرى" });
+    }
+    if (!verification.verified || !verification.authenticationInfo) {
+      return res.status(400).json({ error: "تعذّر التحقق من البصمة، حاول مرة أخرى" });
+    }
+    // Update the stored counter (replay protection) and log the user in
+    // exactly like password login does.
+    const newCounter = verification.authenticationInfo.newCounter;
+    const updated = passkeys.map((p) =>
+      p.id === stored.id ? { ...p, counter: newCounter } : p
+    );
+    await User.updateOne({ _id: user._id }, { passkeys: updated });
+    const token = createToken(user._id);
+    res.status(200).json({ email: user.email, token, id: user._id });
+  } catch (err) {
+    res.status(500).json({ error: err.message || "تعذّر تسجيل الدخول بالبصمة" });
+  }
+}
+
+module.exports = {
+  passkeyRegisterOptions,
+  passkeyRegisterVerify,
+  passkeyLoginOptions,
+  passkeyLoginVerify,
+};

@@ -29,6 +29,21 @@ function Svg({ size = 20, className, children, title }) {
   );
 }
 
+export function FingerprintIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 11c1.5 0 2.5 1 2.5 2.5 0 2.5-.8 5-2 7" />
+      <path d="M12 11c-1.5 0-2.5 1-2.5 2.5 0 1.8.3 3.5.9 5" />
+      <path d="M6.8 9.5A7.5 7.5 0 0 1 12 6.5c2 0 3.9 1 5.2 2.6" />
+      <path d="M4.6 7.2A11 11 0 0 1 12 3.5c2.9 0 5.6 1.2 7.4 3.2" />
+      <path d="M12 17.5c.5-.2.9-.6 1-1.2" />
+      <path d="M8.6 19.5c.8.6 1.7 1 2.7 1.1" />
+      <path d="M19.5 11.5c.3 2.5-.1 5-1 7.3" />
+      <path d="M4.5 11.5c-.3 2.5.1 5 1 7.3" />
+    </Svg>
+  );
+}
+
 export function ScalesIcon(props) {
   return (
     <Svg {...props}>

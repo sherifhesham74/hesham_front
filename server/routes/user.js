@@ -5,6 +5,12 @@ router.use(express.json());
 const upload = require("../middleware/multer");
 // controller functions
 const { loginUser, signupUser } = require("../controllers/userAuth");
+const {
+  passkeyRegisterOptions,
+  passkeyRegisterVerify,
+  passkeyLoginOptions,
+  passkeyLoginVerify,
+} = require("../controllers/passkeyAuth");
 
 router.get("/", async (req, res) => {
   try {
@@ -65,5 +71,12 @@ router.post("/login", loginUser);
 
 // signup route
 router.post("/signup", signupUser);
+
+// passkey (fingerprint) login — an additional method; password login above
+// is untouched. Registration needs a logged-in user; login does not.
+router.post("/passkey/register/options", passkeyRegisterOptions);
+router.post("/passkey/register/verify", passkeyRegisterVerify);
+router.post("/passkey/login/options", passkeyLoginOptions);
+router.post("/passkey/login/verify", passkeyLoginVerify);
 
 module.exports = router;

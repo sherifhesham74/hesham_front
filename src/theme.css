@@ -1334,6 +1334,24 @@ nav #lastnav {
   font-weight: 700 !important;
 }
 
+/* Passkey enrollment button in the navbar: a <button> that must look
+   exactly like the other nav links (transparent, no border). */
+.nav-passkey {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  background: none !important;
+  border: 0 !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+}
+
+.nav-passkey-msg {
+  color: var(--gold, #c9a227) !important;
+  font-weight: 700 !important;
+}
+
 /* --- Add-file form: grids instead of full-width stacks ---------------- */
 .carForm {
   background-color: var(--surface) !important;
