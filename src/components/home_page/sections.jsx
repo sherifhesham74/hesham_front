@@ -1,7 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
 import "../../css/home_page/sections.css";
-import api from "../../api";
 import PhoneChooser from "../PhoneChooser";
 import {
   GavelIcon,
@@ -14,13 +12,12 @@ import {
   WhatsAppIcon,
   PinIcon,
   ChevronIcon,
-  CalendarIcon,
   ArchiveIcon,
   SearchIcon,
 } from "../icons";
 
 /* ==========================================================================
-   Hesham Sultan — homepage sections (About, Practice areas, Stats, Latest,
+   Hesham Sultan — homepage sections (About, Practice areas,
    Why choose us, Booking, FAQ, Contact).
    Styles live ONLY in src/css/home_page/sections.css (theme.css is owned
    by another task). Data comes from the public API via src/api.js.
@@ -31,13 +28,6 @@ const PHONE_DISPLAY = "01000192918";
 const OFFICE_ADDRESS = "مساكن حجازي - أمام محكمة شبرا الخيمة";
 const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%A7%D9%83%D9%86+%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A+%D8%A3%D9%85%D8%A7%D9%85+%D9%85%D8%AD%D9%83%D9%85%D8%A9+%D8%B4%D8%A8%D8%B1%D8%A7+%D8%A7%D9%84%D8%AE%D9%8A%D9%85%D8%A9";
-
-function formatDate(value) {
-  if (!value) return "—";
-  const d = new Date(value);
-  if (!Number.isNaN(d.getTime())) return d.toLocaleDateString("ar-EG");
-  return String(value);
-}
 
 function SectionHead({ title, subtitle }) {
   return (
@@ -139,111 +129,6 @@ function PracticeAreas() {
               <p className="hs-card-text">{text}</p>
             </article>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ Stats */
-function Stats() {
-  const [counts, setCounts] = useState({ memos: null, judgments: null, cases: null });
-
-  useEffect(() => {
-    let alive = true;
-    Promise.allSettled([
-      api.get("/memos"),
-      api.get("/judgments"),
-      api.get("/cases"),
-    ]).then(([memos, judgments, cases]) => {
-      if (!alive) return;
-      const len = (r) => (r.status === "fulfilled" && Array.isArray(r.value.data) ? r.value.data.length : 0);
-      setCounts({ memos: len(memos), judgments: len(judgments), cases: len(cases) });
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const show = (v) => (v === null ? "…" : String(v));
-  return (
-    <section className="hs-section hs-stats" id="stats">
-      <div className="container">
-        <div className="hs-stats-grid">
-          <div className="hs-stat">
-            <span className="hs-stat-value">{show(counts.memos)}</span>
-            <span className="hs-stat-label">مذكرة منشورة</span>
-          </div>
-          <div className="hs-stat">
-            <span className="hs-stat-value">{show(counts.judgments)}</span>
-            <span className="hs-stat-label">حكم نقض</span>
-          </div>
-          <div className="hs-stat">
-            <span className="hs-stat-value">{show(counts.cases)}</span>
-            <span className="hs-stat-label">قضية مسجلة</span>
-          </div>
-          <div className="hs-stat">
-            {/* مواليد 1964 — تخرّج في الحقوق نحو 1986 (22 سنة) ويمارس
-                المحاماة منذ ذلك الحين، أي نحو 40 سنة خبرة حتى 2026. */}
-            <span className="hs-stat-value">+40</span>
-            <span className="hs-stat-label">سنة خبرة</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------- Latest */
-function Latest() {
-  const [items, setItems] = useState(null);
-
-  useEffect(() => {
-    let alive = true;
-    api
-      .get("/judgments")
-      .then((r) => {
-        if (!alive) return;
-        const list = Array.isArray(r.data) ? [...r.data] : [];
-        list.sort((a, b) => new Date(b.price || 0) - new Date(a.price || 0));
-        setItems(list.slice(0, 4));
-      })
-      .catch(() => {
-        if (alive) setItems([]);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  return (
-    <section className="hs-section" id="latest">
-      <div className="container">
-        <SectionHead
-          title="آخر أحكام النقض"
-          subtitle="أحدث ما تم نشره من أحكام النقض على الموقع"
-        />
-        {items === null ? (
-          <p className="hs-empty">جارٍ تحميل أحدث الأحكام…</p>
-        ) : items.length === 0 ? (
-          <p className="hs-empty">لا توجد أحكام منشورة بعد — تابعنا قريبًا.</p>
-        ) : (
-          <div className="hs-grid hs-grid-2">
-            {items.map((it) => (
-              <article className="hs-card hs-latest-card" key={it._id}>
-                <span className="hs-badge">حكم نقض</span>
-                <h3 className="hs-card-title">{it.color || it.name || "بدون عنوان"}</h3>
-                <p className="hs-card-meta">
-                  <CalendarIcon size={16} /> {formatDate(it.price)}
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-        <div className="hs-center">
-          <Link className="hs-btn hs-btn-navy" to="/cassation-judgments">
-            عرض المزيد من أحكام النقض
-          </Link>
         </div>
       </div>
     </section>
@@ -503,8 +388,6 @@ export default function HomeSections() {
     <>
       <About />
       <PracticeAreas />
-      <Stats />
-      <Latest />
       <WhyChooseUs />
       <Booking />
       <Faq />

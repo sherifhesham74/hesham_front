@@ -12,7 +12,6 @@ import Login from "./components/login_page/login";
 import Carshop from "./components/carShop/carshop";
 import Payment from "./components/payment_page/payment";
 import Dashboard from "./components/dashboard_page/dashboard";
-import Register from "./components/register_page/register";
 import { Admin } from "./components/dashboard_page/admin";
 import { Admin2 } from "./components/dashboard_page/admin2";
 import { Admin3 } from "./components/dashboard_page/admin3";
@@ -91,7 +90,6 @@ function App() {
         <Route path="/schools" element={<School />} />
         <Route path="/login" element={<Login />} />
         <Route path="/shopLogin" element={<LoginCarsShop />} />
-        <Route path="/register" element={<Register />} />
         <Route path="/payment" element={<Payment />} />
         <Route path="/add-file" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/add-file/:id" element={<RequireAuth><Dashboard /></RequireAuth>} />

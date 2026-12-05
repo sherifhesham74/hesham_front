@@ -1,6 +1,6 @@
 import api from "../../api";
 import React, { useEffect, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import "../../css/login_page/login.css";
 
 export default function Login() {
@@ -92,15 +92,6 @@ export default function Login() {
                 <button onClick={gologin} class="btn btn-color px-5 mb-5 w-100">
                   تسجيل الدخول
                 </button>
-              </div>
-              <div id="emailHelp" class="form-text text-center mb-5 text-dark">
-                ليس لديك حساب؟{" "}
-                <a class="text-dark fw-bold">
-                  {" "}
-                  <NavLink class="c-a" to="/register">
-                    إنشاء حساب
-                  </NavLink>
-                </a>
               </div>
               {/* <div className="text-center shopLogin">
                 <button onClick={() => shopLogin()}>Login as Seller</button>
