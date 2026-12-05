@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { FingerprintIcon } from "../icons";
+import PasskeyPrompt from "../PasskeyPrompt";
 import "../../css/login_page/login.css";
 
 export default function Login() {
@@ -24,6 +25,11 @@ export default function Login() {
   const [resetError, setResetError] = useState("");
   const [resetSuccess, setResetSuccess] = useState("");
   const [resetBusy, setResetBusy] = useState(false);
+
+  // Post-login fingerprint prompt: shown once, right after a password
+  // login, when the account has no passkey yet (server answers
+  // hasPasskey: false). The dialog continues the login on close.
+  const [showPasskeyPrompt, setShowPasskeyPrompt] = useState(false);
 
   const submitReset = async () => {
     setResetError("");
@@ -63,6 +69,13 @@ export default function Login() {
   const navigate = useNavigate();
   const baseURL = "/users/login";
 
+  // The normal post-login navigation, unchanged: used both when the
+  // account already has a passkey and when the enrollment prompt closes.
+  const finishLogin = () => {
+    navigate("/add-file");
+    window.location.reload();
+  };
+
   const [formValue, setFormValue] = useState({
     email: "",
     password: "",
@@ -90,8 +103,16 @@ export default function Login() {
         } else {
           setAuthToken(res.data.token);
           console.log(res.data);
-          navigate("/add-file");
-          window.location.reload();
+          // No passkey on this account yet: offer fingerprint enrollment
+          // in a dialog BEFORE navigating (the dialog continues the
+          // login when it closes, for any reason). `=== false` on
+          // purpose: an older response without the field logs in as
+          // before, with no prompt.
+          if (res.data.hasPasskey === false) {
+            setShowPasskeyPrompt(true);
+          } else {
+            finishLogin();
+          }
         }
       })
       .catch((err) => {
@@ -335,6 +356,13 @@ export default function Login() {
           </div>
         </div>
       </div>
+      <PasskeyPrompt
+        open={showPasskeyPrompt}
+        onDone={() => {
+          setShowPasskeyPrompt(false);
+          finishLogin();
+        }}
+      />
     </div>
   );
 }

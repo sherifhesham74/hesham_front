@@ -14,7 +14,12 @@ const loginUser = async (req, res) => {
     const user = await User.login(email, password);
     // create a token
     const token = createToken(user._id);
-    res.status(200).json({ email:email,token: token ,id:user._id});
+    // Tell the client whether this account already has a passkey, so the
+    // login page can offer fingerprint enrollment right after login when
+    // there is none. `passkeys` is part of the user doc (USER_FIELDS).
+    const hasPasskey =
+      Array.isArray(user.passkeys) && user.passkeys.length > 0;
+    res.status(200).json({ email:email,token: token ,id:user._id, hasPasskey});
   } catch (error) {
     res.json({ error: error.message });
   }

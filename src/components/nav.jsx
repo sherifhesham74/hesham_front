@@ -4,9 +4,8 @@ import { Link, NavLink } from "react-router-dom";
 
 import { useState } from "react";
 import { useEffect } from "react";
-import api from "../api";
-import { startRegistration } from "@simplewebauthn/browser";
 import { UserIcon, LogoutIcon, FingerprintIcon } from "./icons";
+import { registerPasskey } from "../utils/passkey";
 
 const Navs = () => {
   const [passkeyMsg, setPasskeyMsg] = useState("");
@@ -24,40 +23,19 @@ const Navs = () => {
 
   // Enroll this device's fingerprint as a passkey for the logged-in
   // account. Runs the phone's platform authenticator (fingerprint
-  // prompt); the private key never leaves the device.
+  // prompt); the private key never leaves the device. The ceremony lives
+  // in the shared helper (src/utils/passkey.js) so this button and the
+  // post-login prompt cannot drift apart. Note: on mobile this button
+  // and its message live inside the collapsed hamburger menu, so the
+  // message is only visible while the menu is open — the post-login
+  // dialog (PasskeyPrompt) is the main enrollment path.
   async function handleRegisterPasskey() {
     setPasskeyMsg("");
-    try {
-      const authToken = getAuthToken();
-      const headers = { Authorization: `Bearer ${authToken}` };
-      const optRes = await api.post("/users/passkey/register/options", {}, { headers });
-      const attestation = await startRegistration({
-        optionsJSON: optRes.data.options,
-      });
-      const verifyRes = await api.post(
-        "/users/passkey/register/verify",
-        {
-          attestationResponse: attestation,
-          challengeToken: optRes.data.challengeToken,
-        },
-        { headers }
-      );
-      if (verifyRes.data && verifyRes.data.verified) {
-        setPasskeyMsg("تم تسجيل البصمة بنجاح");
-      } else {
-        setPasskeyMsg(
-          (verifyRes.data && verifyRes.data.error) || "تعذّر تسجيل البصمة"
-        );
-      }
-    } catch (err) {
-      if (err && err.name === "NotAllowedError") {
-        setPasskeyMsg("تم إلغاء تسجيل البصمة");
-      } else {
-        setPasskeyMsg(
-          (err.response && err.response.data && err.response.data.error) ||
-            "تعذّر تسجيل البصمة، حاول مرة أخرى"
-        );
-      }
+    const result = await registerPasskey(getAuthToken());
+    if (result.ok) {
+      setPasskeyMsg("تم تسجيل البصمة بنجاح");
+    } else {
+      setPasskeyMsg(result.error || "تعذّر تسجيل البصمة، حاول مرة أخرى");
     }
     setTimeout(() => setPasskeyMsg(""), 6000);
   }

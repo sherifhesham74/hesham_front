@@ -262,7 +262,8 @@ async function passkeyLoginOptions(req, res) {
 
 // POST /users/passkey/login/verify — no auth.
 // Body: { email, assertionResponse, challengeToken }.
-// Returns the SAME shape as password login: { email, token, id }.
+// Returns the SAME shape as password login: { email, token, id, hasPasskey }
+// (hasPasskey is always true here — the user just logged in with one).
 async function passkeyLoginVerify(req, res) {
   try {
     const { email, assertionResponse, challengeToken } = req.body || {};
@@ -312,7 +313,7 @@ async function passkeyLoginVerify(req, res) {
     );
     await User.updateOne({ _id: user._id }, { passkeys: updated });
     const token = createToken(user._id);
-    res.status(200).json({ email: user.email, token, id: user._id });
+    res.status(200).json({ email: user.email, token, id: user._id, hasPasskey: true });
   } catch (err) {
     res.status(500).json({ error: err.message || "تعذّر تسجيل الدخول بالبصمة" });
   }

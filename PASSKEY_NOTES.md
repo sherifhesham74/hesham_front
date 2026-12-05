@@ -31,9 +31,15 @@ before — fingerprint is an **additional** login method.
   account has no passkey yet: HTTP 400 `{ error: "لم يتم تسجيل بصمة لهذا
   الحساب بعد" }`.
 - `login/verify` body: `{ email, assertionResponse, challengeToken }`.
-  Returns the **same shape as password login**: `{ email, token, id }`
-  with the normal 3-day JWT. The stored counter is updated on success
-  (replay protection).
+  Returns the **same shape as password login**: `{ email, token, id,
+  hasPasskey: true }` with the normal 3-day JWT. The stored counter is
+  updated on success (replay protection).
+
+Password login also reports whether the account has a passkey:
+`POST /users/login` returns `{ email, token, id, hasPasskey }` where
+`hasPasskey` is true when the user doc's `passkeys` array is non-empty
+(added 2026-12-05 so the login page can offer enrollment right after
+login). Passkey login always returns `hasPasskey: true`.
 
 Auth for the registration endpoints: `Authorization: Bearer <token>` from
 `localStorage` `authToken` (the old `authMiddleware` only reads the `jwt`
@@ -86,37 +92,111 @@ passkeys per user are allowed. No new table, no schema change — the
   `/add-file`). If the browser has no WebAuthn support the button is
   disabled with a hint. Errors are shown in Arabic (no passkey enrolled,
   fingerprint cancelled, …).
+- **Post-login enrollment prompt (added 2026-12-05)** — after a
+  successful PASSWORD login, when the response says `hasPasskey: false`,
+  a modal dialog (`src/components/PasskeyPrompt.jsx`, styled in
+  `src/css/PasskeyPrompt.css`, navy/gold, RTL, same shape as the shared
+  ConfirmDialog) appears BEFORE the normal post-login navigation and
+  asks "تسجيل بصمة؟ — هل تريد تسجيل بصمة هذا الجهاز للدخول بها بدل
+  كلمة المرور؟". Buttons: "نعم، سجّل بصمتي" and "لاحقًا". "لاحقًا"
+  (or backdrop / Escape) closes the dialog and continues the normal
+  navigation exactly as before — the prompt never blocks login. "نعم"
+  runs the enrollment for the account that just logged in, with visible
+  in-dialog status: "جارٍ فتح مستشعر البصمة…" while waiting, "تم
+  تسجيل البصمة بنجاح" then auto-continues (a "متابعة" button continues
+  immediately), a clear Arabic error + "إعادة المحاولة" on failure, and
+  "تم إلغاء تسجيل البصمة" with retry/dismiss if the system fingerprint
+  prompt is cancelled. If the browser has no WebAuthn support the
+  dialog says so plainly ("متصفح هذا الجهاز لا يدعم تسجيل البصمة —
+  افتح الموقع من متصفح Chrome") instead of failing silently. The
+  dialog appears once per password login only, never on later page
+  loads, and never for passkey logins (they already have a passkey).
+- **Shared ceremony helper** (`src/utils/passkey.js`):
+  `registerPasskey(token)` runs options → `startRegistration()` →
+  verify and returns `{ ok: true }` or `{ ok: false, error,
+  cancelled?, unsupported? }`. Both the prompt and the navbar button
+  use it, so the two enrollment paths cannot drift.
 - Navbar (`src/components/nav.jsx`): a "تسجيل بصمة" button, visible only
-  when logged in. It calls `register/options` with the auth token, runs
-  `startRegistration()`, then `register/verify`, and shows the result
-  next to the button in Arabic. The private key never leaves the phone.
+  when logged in. It calls the shared `registerPasskey()` helper and
+  shows the result next to the button in Arabic (including the clear
+  "browser does not support" message). The private key never leaves the
+  phone. Kept as a fallback — the post-login dialog is the main
+  enrollment path.
 - `FingerprintIcon` was added to `src/components/icons.jsx` (same
-  stroke style as the other icons) and is used on both buttons.
+  stroke style as the other icons) and is used on both buttons and in
+  the prompt dialog.
+
+## Troubleshooting: "nothing opens" when tapping تسجيل بصمة
+
+Reported 2026-12-05 by the owner: tapping the navbar button showed
+nothing. Likely causes, in order:
+
+1. **The button and its message live inside the collapsed hamburger
+   menu on mobile.** The fingerprint prompt may have opened (or an
+   error message shown) while the menu was closed, so nothing was
+   visible. The post-login dialog above fixes this: it is a centered
+   modal, visible on any screen size, with status text inside it.
+2. **In-app browsers (WhatsApp / Facebook / etc.) often have no
+   WebAuthn support.** `startRegistration()` then throws immediately
+   and no system prompt ever appears. The helper now detects this
+   first (`browserSupportsWebAuthn()`) and the dialog/button say
+   plainly "متصفح هذا الجهاز لا يدعم تسجيل البصمة — افتح الموقع من
+   متصفح Chrome". Open the site in Chrome itself.
+3. **No biometric enrolled on the device.** The platform authenticator
+   needs a fingerprint (or other screen lock) set up in the phone's
+   settings first; without one the system prompt cannot appear.
+4. **Wrong domain.** Passkeys are bound to the RP ID from `CLIENT_URL`
+   (`hesham-sultan-lawyer.vercel.app`); a passkey enrolled there does
+   not work on the old `heshamfront.vercel.app` domain, and enrollment
+   from the old domain fails the origin check.
+5. **The `register/options` endpoint had never been exercised against
+   the live server before this change** — only against the local mock.
+   If the dialog reports a server error on the live site, that is the
+   first place to look (Vercel runtime logs, `[db]` lines).
+- In all cases password login keeps working as the fallback.
 
 ## Steps the owner must do on his phone after deploy
 
 1. Open https://hesham-sultan-lawyer.vercel.app and log in with the
    password (email `hesham@hesham.app`) — passkeys only work on this
-   domain, over HTTPS.
-2. Tap **"تسجيل بصمة"** in the top menu. The phone asks for the
-   fingerprint — use it.
-3. Wait for "تم تسجيل البصمة بنجاح".
+   domain, over HTTPS. **Open the link in Chrome itself, not inside
+   WhatsApp/Facebook** (in-app browsers often cannot do fingerprints).
+2. Right after login a dialog asks **"تسجيل بصمة؟"** — tap
+   **"نعم، سجّل بصمتي"**. The phone asks for the fingerprint — use it.
+3. Wait for "تم تسجيل البصمة بنجاح" (the page then continues to the
+   files page by itself).
 4. Log out (خروج).
 5. On the login page, type the email, then tap **"دخول بالبصمة"** and use
    the fingerprint. No password needed afterwards; password login stays
    available as a fallback.
+- The old "تسجيل بصمة" button in the top menu still works as a
+  fallback (it is inside the hamburger menu on mobile, so open the
+  menu first).
 
 ## What was tested locally (and what was NOT)
 
 - Local test: `~/workspace/design-polish-staging/passkey-test/test-passkey.js`
-  against the mock PostgREST (`mock-postgrest.js`) + the real server
+  (boot it with `node run-passkey-test.js`, which starts the mock
+  PostgREST + the real server) against the mock PostgREST
+  (`mock-postgrest.js`) + the real server
   (`SUPABASE_URL=http://localhost:5433`, throwaway `JWT_SECRET`).
-  **18/18 checks passed**, including a full simulated WebAuthn ceremony
+  **21/21 checks passed**, including a full simulated WebAuthn ceremony
   with a real P-256 keypair: registration verified and stored, login
   options returned `allowCredentials`, authentication verified and
   returned the same `{ email, token, id }` shape as password login, the
   stored counter updated to 1, challenge-token JWTs verified, tampered
-  responses rejected, and password signup/login unchanged.
+  responses rejected, and password signup/login unchanged. The three
+  new checks cover the post-login prompt's server side: password login
+  on a fresh account returns `hasPasskey: false`, after enrollment it
+  returns `hasPasskey: true`, and passkey login/verify returns
+  `hasPasskey: true`.
+- **NOT tested: the React dialog itself.** The harness exercises the
+  HTTP layer only; the `PasskeyPrompt` dialog logic (once-per-login,
+  dismiss-then-navigate, retry, unsupported-browser message) was
+  verified by code review + a passing production build, and its
+  strings were confirmed present in the built bundle (Arabic is
+  Unicode-escaped there). Only a real phone can prove the dialog +
+  fingerprint prompt end to end.
 - **NOT tested: the real fingerprint ceremony on a physical phone.**
   The simulated authenticator proves the server logic, but only the
   owner's phone can prove the fingerprint prompt, `startRegistration()` /
