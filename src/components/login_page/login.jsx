@@ -2,6 +2,7 @@ import api from "../../api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { domainMismatchMessage, getRpIdFromOptions } from "../../utils/passkey";
 import { FingerprintIcon } from "../icons";
 import PasskeyPrompt from "../PasskeyPrompt";
 import "../../css/login_page/login.css";
@@ -139,8 +140,16 @@ export default function Login() {
       return;
     }
     setPasskeyBusy(true);
+    // Kept outside the try so the SecurityError safety net below can
+    // name the correct domain even when the ceremony itself throws.
+    let rpId = "";
     try {
       const optRes = await api.post("/users/passkey/login/options", { email });
+      rpId = getRpIdFromOptions(optRes.data.options);
+      if (rpId && rpId !== window.location.hostname) {
+        setPasskeyError(domainMismatchMessage(rpId));
+        return;
+      }
       const assertion = await startAuthentication({
         optionsJSON: optRes.data.options,
       });
@@ -159,6 +168,8 @@ export default function Login() {
     } catch (err) {
       if (err && err.name === "NotAllowedError") {
         setPasskeyError("تم إلغاء البصمة — حاول مرة أخرى");
+      } else if (err && err.name === "SecurityError" && rpId) {
+        setPasskeyError(domainMismatchMessage(rpId));
       } else {
         setPasskeyError(
           (err.response && err.response.data && err.response.data.error) ||

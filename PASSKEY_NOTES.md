@@ -129,26 +129,41 @@ passkeys per user are allowed. No new table, no schema change — the
 ## Troubleshooting: "nothing opens" when tapping تسجيل بصمة
 
 Reported 2026-12-05 by the owner: tapping the navbar button showed
-nothing. Likely causes, in order:
+nothing. Causes, in order — #1 is now confirmed, not just likely:
 
-1. **The button and its message live inside the collapsed hamburger
+1. **Wrong domain — the confirmed cause (2026-12-05 14:14 EET).**
+   The owner tried to enroll while on the OLD domain
+   `heshamfront.vercel.app` (visible in his screenshot's address bar).
+   The RP ID is `hesham-sultan-lawyer.vercel.app`, so the browser
+   rejects the ceremony with a SecurityError (the RP ID is not a
+   suffix of the page origin) and the UI showed only the generic
+   "تعذّر تسجيل البصمة، حاول مرة أخرى". The old domain still serves
+   the site, so this trap stays open. Fix (commit after 4319a52c):
+   `src/utils/passkey.js` now compares `options.rp.id` (enrollment)
+   with `window.location.hostname` BEFORE calling
+   `startRegistration()`, and `login.jsx` does the same with
+   `options.rpId` before `startAuthentication()`; a SecurityError in
+   either catch is mapped to the same message as a safety net. The
+   user now sees, in plain Arabic, naming both domains:
+   "أنت تفتح الموقع من <current> — افتح الموقع من <rpId> لاستخدام
+   البصمة" — in the post-login dialog (with retry/dismiss), in the
+   login page's passkey error area, and in the navbar button's message
+   area (it uses the shared helper, so it got the fix for free). The
+   RP ID itself was NOT changed; it stays the canonical new domain.
+2. **The button and its message live inside the collapsed hamburger
    menu on mobile.** The fingerprint prompt may have opened (or an
    error message shown) while the menu was closed, so nothing was
    visible. The post-login dialog above fixes this: it is a centered
    modal, visible on any screen size, with status text inside it.
-2. **In-app browsers (WhatsApp / Facebook / etc.) often have no
+3. **In-app browsers (WhatsApp / Facebook / etc.) often have no
    WebAuthn support.** `startRegistration()` then throws immediately
    and no system prompt ever appears. The helper now detects this
    first (`browserSupportsWebAuthn()`) and the dialog/button say
    plainly "متصفح هذا الجهاز لا يدعم تسجيل البصمة — افتح الموقع من
    متصفح Chrome". Open the site in Chrome itself.
-3. **No biometric enrolled on the device.** The platform authenticator
+4. **No biometric enrolled on the device.** The platform authenticator
    needs a fingerprint (or other screen lock) set up in the phone's
    settings first; without one the system prompt cannot appear.
-4. **Wrong domain.** Passkeys are bound to the RP ID from `CLIENT_URL`
-   (`hesham-sultan-lawyer.vercel.app`); a passkey enrolled there does
-   not work on the old `heshamfront.vercel.app` domain, and enrollment
-   from the old domain fails the origin check.
 5. **The `register/options` endpoint had never been exercised against
    the live server before this change** — only against the local mock.
    If the dialog reports a server error on the live site, that is the
