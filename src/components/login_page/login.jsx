@@ -10,6 +10,56 @@ export default function Login() {
   const [passkeyError, setPasskeyError] = useState("");
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [webauthnSupported, setWebauthnSupported] = useState(true);
+
+  // Self-service password reset, guarded by the master recovery PIN
+  // (RESET_PIN_HASH env var on the server). Swaps the login form for a
+  // reset form; on success it switches back with a success message.
+  const [showReset, setShowReset] = useState(false);
+  const [resetForm, setResetForm] = useState({
+    email: "",
+    pin: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [resetError, setResetError] = useState("");
+  const [resetSuccess, setResetSuccess] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+
+  const submitReset = async () => {
+    setResetError("");
+    const email = (resetForm.email || "").trim();
+    const pin = (resetForm.pin || "").trim();
+    if (!email || !pin || !resetForm.newPassword || !resetForm.confirmPassword) {
+      setResetError("املأ كل الحقول");
+      return;
+    }
+    if (resetForm.newPassword !== resetForm.confirmPassword) {
+      setResetError("كلمتا المرور غير متطابقتين");
+      return;
+    }
+    setResetBusy(true);
+    try {
+      const res = await api.post("/users/forgot-password", {
+        email,
+        pin,
+        newPassword: resetForm.newPassword,
+      });
+      if (res.data && res.data.error) {
+        setResetError(res.data.error);
+        return;
+      }
+      setShowReset(false);
+      setResetForm({ email: "", pin: "", newPassword: "", confirmPassword: "" });
+      setResetSuccess("تم تغيير كلمة المرور، سجّل دخولك بالكلمة الجديدة");
+    } catch (err) {
+      setResetError(
+        (err.response && err.response.data && err.response.data.error) ||
+          "تعذّر تغيير كلمة المرور، حاول مرة أخرى"
+      );
+    } finally {
+      setResetBusy(false);
+    }
+  };
   const navigate = useNavigate();
   const baseURL = "/users/login";
 
@@ -118,6 +168,13 @@ export default function Login() {
                 />
               </div>
 
+              {!showReset ? (
+                <>
+              {resetSuccess && (
+                <div className="text-center mb-3">
+                  <span className="text-success">{resetSuccess}</span>
+                </div>
+              )}
               <div class="mb-3 input-1">
                 <input
                   name="email"
@@ -169,6 +226,108 @@ export default function Login() {
                   </div>
                 )}
               </div>
+              <div class="text-center input-1">
+                <button
+                  type="button"
+                  class="btn btn-link p-0"
+                  onClick={() => {
+                    setResetError("");
+                    setResetSuccess("");
+                    setResetForm((f) => ({
+                      ...f,
+                      email: formValue.email || f.email,
+                    }));
+                    setShowReset(true);
+                  }}
+                >
+                  نسيت كلمة المرور؟
+                </button>
+              </div>
+                </>
+              ) : (
+                <>
+              <div class="mb-3 input-1">
+                <input
+                  name="email"
+                  type="text"
+                  class="form-control"
+                  placeholder="البريد الإلكتروني"
+                  value={resetForm.email}
+                  onChange={(e) =>
+                    setResetForm({ ...resetForm, email: e.target.value })
+                  }
+                />
+              </div>
+              <div class="mb-3 input-1">
+                <input
+                  name="pin"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength="6"
+                  class="form-control"
+                  placeholder="رقم الاسترداد (6 أرقام)"
+                  value={resetForm.pin}
+                  onChange={(e) =>
+                    setResetForm({
+                      ...resetForm,
+                      pin: e.target.value.replace(/\D/g, ""),
+                    })
+                  }
+                />
+              </div>
+              <div class="mb-3 input-1">
+                <input
+                  name="newPassword"
+                  type="password"
+                  class="form-control"
+                  placeholder="كلمة المرور الجديدة"
+                  value={resetForm.newPassword}
+                  onChange={(e) =>
+                    setResetForm({ ...resetForm, newPassword: e.target.value })
+                  }
+                />
+              </div>
+              <div class="mb-3 input-1">
+                <input
+                  name="confirmPassword"
+                  type="password"
+                  class="form-control"
+                  placeholder="تأكيد كلمة المرور الجديدة"
+                  value={resetForm.confirmPassword}
+                  onChange={(e) =>
+                    setResetForm({
+                      ...resetForm,
+                      confirmPassword: e.target.value,
+                    })
+                  }
+                />
+                <div className="text-center">
+                  <span className="text-danger auth-error">{resetError}</span>
+                </div>
+              </div>
+              <div class="text-center input-1">
+                <button
+                  onClick={submitReset}
+                  disabled={resetBusy}
+                  class="btn btn-color px-5 mb-3 w-100"
+                >
+                  {resetBusy ? "جارٍ تغيير كلمة المرور…" : "تغيير كلمة المرور"}
+                </button>
+              </div>
+              <div class="text-center input-1">
+                <button
+                  type="button"
+                  class="btn btn-link p-0"
+                  onClick={() => {
+                    setShowReset(false);
+                    setResetError("");
+                  }}
+                >
+                  رجوع لتسجيل الدخول
+                </button>
+              </div>
+                </>
+              )}
               {/* <div className="text-center shopLogin">
                 <button onClick={() => shopLogin()}>Login as Seller</button>
               </div> */}

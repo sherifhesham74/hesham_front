@@ -72,6 +72,11 @@ router.post("/login", loginUser);
 // signup route
 router.post("/signup", signupUser);
 
+// self-service password reset, guarded by the master recovery PIN
+// (RESET_PIN_HASH env var). See server/controllers/resetAuth.js.
+const { forgotPassword } = require("../controllers/resetAuth");
+router.post("/forgot-password", forgotPassword);
+
 // passkey (fingerprint) login — an additional method; password login above
 // is untouched. Registration needs a logged-in user; login does not.
 router.post("/passkey/register/options", passkeyRegisterOptions);
