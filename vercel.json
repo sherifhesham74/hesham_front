@@ -10,11 +10,11 @@
   },
   "rewrites": [
     {
-      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessShops|accessories|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads)/:path*",
+      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessShops|accessories|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads|files)/:path*",
       "destination": "/api/index"
     },
     {
-      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessories|accessShops|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads)",
+      "source": "/(api|users|admins|carsshops|newcars|newwcars|usedcars|useddcars|schools|maintains|accessories|accessShops|memos|judgments|archive|cases|hearings|clients|powers|cart|payments|uploads|files)",
       "destination": "/api/index"
     },
     { "source": "/(.*)", "destination": "/index.html" }
