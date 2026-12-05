@@ -5,6 +5,7 @@ import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { DownloadIcon, TrashIcon } from "../icons";
+import ConfirmDialog from "../ConfirmDialog";
 
 /** مذكرات النقض */
 export function Admin() {
@@ -16,6 +17,7 @@ export function Admin() {
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   // Fetch BOTH sources: مذكرات النقض are stored in /newcars and /usedcars.
   // Previously only /newcars was fetched, so memos saved as "used" never appeared.
@@ -155,7 +157,7 @@ export function Admin() {
                         <td className="table-info text-center" data-label="حذف">
                           <button
                             class="button cancel-btn"
-                            onClick={() => deleteCar(car._id)}
+                            onClick={() => setPendingDelete(car)}
                           >
                             <TrashIcon size={18} /> حذف
                           </button>
@@ -176,6 +178,17 @@ export function Admin() {
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        itemLabel={
+          pendingDelete ? pendingDelete.name || pendingDelete.color || "" : ""
+        }
+        onConfirm={() => {
+          if (pendingDelete) deleteCar(pendingDelete._id);
+          setPendingDelete(null);
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

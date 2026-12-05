@@ -5,6 +5,7 @@ import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { DownloadIcon, TrashIcon } from "../icons";
+import ConfirmDialog from "../ConfirmDialog";
 
 
 /***   جدول الجلسات  */
@@ -17,6 +18,7 @@ export function Admin5() {
   let navigate = useNavigate();
   let { id } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   // const filteredCars = newcars.filter((car) => {
   //   return car.owner._id === id;
@@ -161,7 +163,7 @@ export function Admin5() {
                         <td className="table-info text-center" data-label="حذف">
                           <button
                             class="button cancel-btn"
-                            onClick={() => deleteCar(car._id)}
+                            onClick={() => setPendingDelete(car)}
                           >
                             <TrashIcon size={18} /> حذف
                           </button>
@@ -177,6 +179,17 @@ export function Admin5() {
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        itemLabel={
+          pendingDelete ? pendingDelete.name || pendingDelete.color || "" : ""
+        }
+        onConfirm={() => {
+          if (pendingDelete) deleteCar(pendingDelete._id);
+          setPendingDelete(null);
+        }}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

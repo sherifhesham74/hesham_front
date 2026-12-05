@@ -1,0 +1,98 @@
+/* Shared delete-confirmation dialog — navy/gold theme, RTL.
+   Kept in its own file so it does not depend on theme.css load order. */
+
+.confirm-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(14, 30, 58, 0.6);
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 16px;
+  border-top: 4px solid #c9a227;
+  box-shadow: 0 24px 60px rgba(14, 30, 58, 0.35);
+  padding: 28px 24px 24px;
+  text-align: center;
+}
+
+.confirm-dialog__icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #b3261e;
+  background: rgba(179, 38, 30, 0.1);
+}
+
+.confirm-dialog__title {
+  color: #0e1e3a;
+  font-weight: 800;
+  font-size: 1.25rem;
+  margin: 0 0 8px;
+}
+
+.confirm-dialog__message {
+  color: #16294d;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog__note {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0 0 20px;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.confirm-dialog__actions button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.confirm-dialog__confirm {
+  background: #b3261e;
+  color: #fff;
+  border: 1px solid #b3261e;
+}
+
+.confirm-dialog__confirm:hover {
+  background: #8f1d17;
+}
+
+.confirm-dialog__cancel {
+  background: #fff;
+  color: #0e1e3a;
+  border: 1px solid #c9a227;
+}
+
+.confirm-dialog__cancel:hover {
+  background: #f7f3e3;
+}
+
+.confirm-dialog__confirm:focus-visible,
+.confirm-dialog__cancel:focus-visible {
+  outline: 3px solid #e3b93c;
+  outline-offset: 2px;
+}
