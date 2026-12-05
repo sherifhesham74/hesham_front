@@ -4,6 +4,7 @@ import { NavLink } from "react-router-dom";
 
 import api from "../../api";
 import { useNavigate, useParams } from "react-router-dom";
+import { UploadIcon } from "../icons";
 
 export default function Dashboard() {
   let [Formname, setname] = useState("");
@@ -311,7 +312,7 @@ export default function Dashboard() {
   return (
     <div>
       <div className="container">
-        <div className="form-actions col-8 ps-5  ">
+        <div className="section-nav">
           <button onClick={addCar2}> مذكرات النقض </button>
           <button onClick={addCar1}> احكام النقض </button>
           <button onClick={addCar}> الحفظ </button>
@@ -323,17 +324,19 @@ export default function Dashboard() {
 
         <div className="carForm">
           <div>
-            <div className="form-control">
-              <img
-                width={150}
-                // src={image === "" ? "" : URL.createObjectURL(image)}
-              />
+            <label className="file-input" htmlFor="file-upload">
+              <UploadIcon size={22} />
+              <span className="file-name">
+                {imageName ? imageName : "اختر الملف المراد رفعه"}
+              </span>
               <input
+                id="file-upload"
                 type="file"
                 name="image"
                 multiple
                 onChange={handleChange}
               />
+            </label>
 
               {/* <label >نوع الملف</label>
               <select >
@@ -386,7 +389,6 @@ export default function Dashboard() {
                   اضافة الي سجل التوكيلات{" "}
                 </button>
               </div>
-            </div>
           </div>
         </div>
       </div>

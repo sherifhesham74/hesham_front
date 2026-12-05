@@ -47,7 +47,7 @@ export default function Register() {
             <div class="card-body cardbody-color p-lg-5">
               <div class="text-center">
                 <img
-                  src="/sign.png"
+                  src="/logoo.png"
                   class="img-fluid profile-image-pic img-thumbnail rounded-circle my-2"
                   width="200px"
                   alt="profile"
@@ -61,7 +61,7 @@ export default function Register() {
                   class="form-control"
                   id="FirstName"
                   aria-describedby="emailHelp"
-                  placeholder="First Name"
+                  placeholder="الاسم الأول"
                   onChange={getFormValues}
                 />
               </div>
@@ -71,7 +71,7 @@ export default function Register() {
                   type="text"
                   class="form-control"
                   id="LastName"
-                  placeholder="Last Name"
+                  placeholder="اسم العائلة"
                   onChange={getFormValues}
                 />
               </div>
@@ -81,7 +81,7 @@ export default function Register() {
                   type="email"
                   class="form-control"
                   id="email"
-                  placeholder="Email"
+                  placeholder="البريد الإلكتروني"
                   onChange={getFormValues}
                 />
               </div>
@@ -91,7 +91,7 @@ export default function Register() {
                   type="password"
                   class="form-control"
                   id="password"
-                  placeholder="Password"
+                  placeholder="كلمة المرور"
                   onChange={getFormValues}
                 />
               </div>
@@ -101,14 +101,12 @@ export default function Register() {
                   type="text"
                   class="form-control"
                   id="phone"
-                  placeholder="Phone Number"
+                  placeholder="رقم الهاتف"
                   onChange={getFormValues}
                 />
 
                 <div className="text-center">
-                  <span className="text-danger  fs-4">
-                    {errorValue.toLocaleUpperCase()}
-                  </span>
+                  <span className="text-danger auth-error">{errorValue}</span>
                 </div>
               </div>
               <div class="text-center input-1">
@@ -116,15 +114,15 @@ export default function Register() {
                   onClick={goTORegister}
                   class="btn btn-color px-5 mb-5 w-100"
                 >
-                  Register
+                  إنشاء حساب
                 </button>
               </div>
               <div id="emailHelp" class="form-text text-center mb-5 text-dark">
-                Have Account?{" "}
+                لديك حساب؟{" "}
                 <a class="text-dark fw-bold">
                   {" "}
                   <NavLink class="c-a" to="/login">
-                    Login
+                    تسجيل الدخول
                   </NavLink>
                 </a>
               </div>

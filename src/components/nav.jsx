@@ -1,11 +1,11 @@
-import { Navbar, Nav, Container, Button } from "react-bootstrap";
+import { Navbar, Nav, Container } from "react-bootstrap";
 import "../css/Navs.css";
 import { Link, NavLink } from "react-router-dom";
 
-// import { BsCart3 } from "react-icons/bs";
 import { useState } from "react";
 import { useEffect } from "react";
 import api from "../api";
+import { UserIcon, LogoutIcon } from "./icons";
 
 const Navs = () => {
   function getAuthToken() {
@@ -21,27 +21,24 @@ const Navs = () => {
   }
 
   return (
-    <Navbar bg="light" expand="lg" sticky="top" fixed="top" className="site-nav">
+    <Navbar bg="light" expand="lg" sticky="top" className="site-nav">
       <Container>
-        <NavLink className="nav-link" to="/">
-          <Navbar.Brand href="#home" className="logoo">
-            {" "}       
-            <div class="loader">
-              <img
-                src="/logoo.png"
-                alt="ميزان العدالة"
-                className="site-nav__logo"
-              />
-              <span className="name p-2 logo-name">  هشام سلطان | المحامي بالنقض</span>
-
-            </div>
-          </Navbar.Brand>
-        </NavLink>
+        <Navbar.Brand href="/" className="logoo">
+          <img
+            src="/logoo.png"
+            alt="ميزان العدالة"
+            className="site-nav__logo"
+          />
+          <span className="name p-2 logo-name">
+            هشام سلطان{" "}
+            <span className="logo-name__suffix">| المحامي بالنقض</span>
+          </span>
+        </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="ms-auto">
             <NavLink className="nav-link" to="/">
-              الرئيسية 
+              الرئيسية
             </NavLink>
             <NavLink className="nav-link" to="/legislations">
               تشريعات
@@ -49,37 +46,27 @@ const Navs = () => {
             <NavLink className="nav-link" to="/principles-judgments">
               مبادئ و أحكام
             </NavLink>
-            {/* <NavLink className="nav-link" to="/schools">
-              SCHOOLS
+            <NavLink className="nav-link" to="/cassation-memos">
+              مذكرات النقض
             </NavLink>
-            <NavLink className="nav-link" to="/maintenance">
-              MAINTENANCE
-            </NavLink> */}
+            <NavLink className="nav-link" to="/add-file">
+              إضافة ملف
+            </NavLink>
           </Nav>
           <Nav>
             {!token && (
-              <NavLink id="lastnav" to="/login">
-                <i class="fas fa-user-circle"></i>
+              <NavLink id="lastnav" to="/login" aria-label="تسجيل الدخول">
+                <UserIcon size={22} />
               </NavLink>
             )}
           </Nav>
-          {/* <Nav>
-            <a class="nav-item nav-link" href="/mycart">
-              <i class="fas fa-cart-plus fs-4"></i>
-            </a>
-          </Nav> */}
-
-          {/* <Nav>
-            <NavLink to="/cart">
-              <span className="cart-icon relative">
-                <BsCart3 />
-                <span className="cart-counter absolute -top-3 -right-3 text-xs bg-orange-600 font-medium rounded-full w-5 h-5 flex justify-center items-center z-[1]"></span>
-              </span>
-            </NavLink>
-          </Nav> */}
           {token && (
-            <NavLink NavLink onClick={handleClick} className="nav-link" to="/">
-              <i class="fas fa-sign-out-alt"></i>
+            <NavLink
+              onClick={handleClick}
+              className="nav-link nav-signout"
+              to="/"
+            >
+              <LogoutIcon size={20} /> خروج
             </NavLink>
           )}
         </Navbar.Collapse>

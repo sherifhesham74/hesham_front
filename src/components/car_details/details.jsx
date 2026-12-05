@@ -1,5 +1,6 @@
 import React from "react";
 import "../../css/car_details/details.css";
+import { DollarIcon, UsersIcon, CalendarIcon, InfoIcon, LocationArrowIcon } from "../icons";
 
 export default function Details(props) {
   const { car } = props;
@@ -19,7 +20,7 @@ export default function Details(props) {
                   <div class="col-8 card-body-4">
                     <ul>
                       <li className="list-item">
-                        <i class="fas fa-dollar-sign icon-car"></i>{" "}
+                        <DollarIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Price:{" "}
                         </strong>{" "}
@@ -28,7 +29,7 @@ export default function Details(props) {
                         </span>
                       </li>
                       <li className="list-item">
-                        <i class="fas fa-users icon-car"></i>{" "}
+                        <UsersIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Model:{" "}
                         </strong>{" "}
@@ -37,7 +38,7 @@ export default function Details(props) {
                         </span>
                       </li>
                       <li className="list-item">
-                        <i class="fas fa-calendar icon-car"></i>{" "}
+                        <CalendarIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Transmission:{" "}
                         </strong>{" "}
@@ -46,7 +47,7 @@ export default function Details(props) {
                         </span>
                       </li>
                       <li className="list-item">
-                        <i class="fas fa-info-circle icon-car"></i>{" "}
+                        <InfoIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Motor:{" "}
                         </strong>{" "}
@@ -57,7 +58,7 @@ export default function Details(props) {
                     </ul>
                     <ul>
                       <li className="list-item">
-                        <i class="fas fa-info-circle icon-car"></i>{" "}
+                        <InfoIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Color:{" "}
                         </strong>{" "}
@@ -66,7 +67,7 @@ export default function Details(props) {
                         </span>
                       </li>
                       <li className="list-item">
-                        <i class="fas fa-info-circle icon-car"></i>{" "}
+                        <InfoIcon size={20} className="icon-car" />{" "}
                         <strong class="font-weight-bold text-uppercase fs-5">
                           Year:{" "}
                         </strong>{" "}
@@ -77,7 +78,7 @@ export default function Details(props) {
                       <br />
                       <a id="location-button" href={car.owner?.location}>
                         <button class="btn btn-secondary col-5 bb  ">
-                          <i class="fas fa-location-arrow"></i>{" "}
+                          <LocationArrowIcon size={18} />{" "}
                           <strong>Location</strong>{" "}
                         </button>
                       </a>

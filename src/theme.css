@@ -120,6 +120,7 @@ h3 {
 .car_item-btn,
 .submit-btn,
 .form-actions button,
+.section-nav button,
 .Total button,
 .empty button,
 .shopLogin button {
@@ -146,6 +147,7 @@ h3 {
 .car_item-btn,
 .submit-btn,
 .form-actions button,
+.section-nav button,
 .Total button,
 .empty button,
 .shopLogin button {
@@ -162,6 +164,8 @@ h3 {
 .car__item-btn:hover,
 .submit-btn:hover,
 .form-actions button:hover,
+.section-nav button:hover,
+.section-nav button:focus,
 .Total button:hover,
 .empty button:hover,
 .shopLogin button:hover {
@@ -233,9 +237,25 @@ nav .logoo {
   display: flex !important;
   align-items: center;
   gap: 10px;
+  /* Never let the flex navbar squeeze the brand (the old nested-anchor +
+     .loader wrapper collapsed to 41px on phones, pushing the logo and the
+     name off-screen). */
+  flex: none !important;
+  min-width: 0;
 }
 
-nav .loader .name,
+nav .navbar-brand .site-nav__logo {
+  flex: none !important;
+  /* img { max-width: 100% } would clamp the logo to its (collapsed)
+     container; the height is fixed so the width must come from the ratio. */
+  max-width: none !important;
+}
+
+nav .navbar-brand .logo-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .logo-name {
   font-size: 1.12rem !important;
   font-weight: 800 !important;
@@ -289,20 +309,13 @@ nav #lastnav {
   background: var(--gold-soft);
 }
 
-nav #lastnav i,
-nav .icon,
-.fa-user-circle {
+nav #lastnav svg,
+nav .icon svg {
   color: var(--gold-dark) !important;
-  font-size: 1.25rem !important;
 }
 
-.fa-sign-out-alt {
+.nav-signout svg {
   color: #b3261e !important;
-}
-
-.fa-cart-plus,
-.cart {
-  color: var(--navy) !important;
 }
 
 .navbar-toggler {
@@ -388,8 +401,8 @@ nav .icon,
   gap: 10px;
 }
 
-.hero__cta i {
-  font-size: 0.95rem;
+.hero__cta svg {
+  flex: none;
 }
 
 /* Old hero classes (kept for any other page that uses them) */
@@ -488,6 +501,8 @@ nav .icon,
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50% !important;
+  margin: 0 auto 16px !important;
 }
 
 .service-icon {
@@ -1148,4 +1163,370 @@ footer .px-md-5 {
   margin: 16px auto !important;
   max-width: 720px;
   text-align: center;
+}
+
+/* ==========================================================================
+   Design polish (2026-12-05) — spacing tokens, admin system, mobile tables,
+   nav touch targets, form grids, link lists, auth errors.
+   ========================================================================== */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --text-sm: 0.88rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+}
+
+.page-section {
+  padding: 56px 0;
+}
+
+.page-section h2,
+.page-section h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+/* --- Admin pages: navy/gold buttons, no dead gap, 44px targets -------- */
+.addd-btn,
+.mo {
+  display: inline-flex !important;
+  align-items: center !important;
+  align-self: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 10px 18px !important;
+  font-family: var(--font) !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #fff !important;
+  background-color: var(--navy) !important;
+  border: 1px solid var(--navy) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-sm) !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.addd-btn:hover,
+.addd-btn:focus,
+.mo:hover,
+.mo:focus {
+  background-color: var(--gold) !important;
+  border-color: var(--gold) !important;
+  color: var(--navy) !important;
+  box-shadow: var(--shadow) !important;
+  transform: translateY(-2px);
+}
+
+.addd-btn svg,
+.mo svg {
+  flex: none;
+}
+
+.cancel-btn {
+  min-height: 44px !important;
+  height: 44px !important;
+  width: auto !important;
+  min-width: 96px !important;
+  margin-top: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  padding: 10px 16px !important;
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: #fff !important;
+  background-color: #b3261e !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(179, 38, 30, 0.25) !important;
+}
+
+.cancel-btn:hover,
+.cancel-btn:focus {
+  background-color: #8f1d17 !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+
+.cancel-btn svg {
+  flex: none;
+}
+
+/* Kill the 212px dead gap under every admin table (was in admin.css). */
+.table-responsive {
+  padding-bottom: 0 !important;
+}
+
+.manage-car {
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+/* Admin search bar */
+.search-bar {
+  width: 100%;
+  max-width: 480px;
+  margin: 8px auto 24px !important;
+}
+
+.search-bar input {
+  width: 100%;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 12px !important;
+  padding: 12px 16px 12px 44px !important;
+  font-size: 1rem !important;
+  background-color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%239a7b14' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 14px center;
+}
+
+.search-bar input:focus {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.18) !important;
+  outline: none !important;
+}
+
+/* --- Nav: 44px touch targets ----------------------------------------- */
+nav #lastnav {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+/* On very small phones the full "هشام سلطان | المحامي بالنقض" brand does
+   not fit next to the hamburger — show the short name only. */
+@media (max-width: 480px) {
+  .logo-name__suffix {
+    display: none;
+  }
+}
+
+.navbar-toggler {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+.nav-signout {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 44px !important;
+  color: #b3261e !important;
+  font-weight: 700 !important;
+}
+
+/* --- Add-file form: grids instead of full-width stacks ---------------- */
+.carForm {
+  background-color: var(--surface) !important;
+}
+
+.carForm .form-control {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.section-nav,
+.form-actions {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+}
+
+.section-nav button,
+.form-actions button {
+  width: 100% !important;
+  min-height: 52px !important;
+  margin: 0 !important;
+}
+
+/* Styled file picker: dashed gold drop area, shows the chosen filename. */
+.file-input {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 2px dashed var(--gold) !important;
+  border-radius: 12px !important;
+  background: var(--gold-soft) !important;
+  color: var(--navy) !important;
+  font-weight: 700 !important;
+  font-size: 1rem !important;
+  cursor: pointer;
+  text-align: center;
+}
+
+.file-input:hover {
+  background: #f6eac0 !important;
+}
+
+.file-input input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.file-input svg {
+  flex: none;
+  color: var(--gold-dark);
+}
+
+.file-input .file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+/* --- Link-list pages (/legislations, /principles-judgments) ------------ */
+.link-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 640px !important;
+  margin: 40px auto 64px !important;
+  padding: 0 16px !important;
+}
+
+.link-list .button-5 {
+  width: 100% !important;
+  justify-content: center;
+  text-align: center;
+  margin: 0 !important;
+}
+
+/* --- Footer: consistent gaps ------------------------------------------ */
+.footer-head {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.footer-head a svg,
+.footer-head p svg {
+  flex: none;
+  vertical-align: -3px;
+  margin-inline-end: 6px;
+}
+
+/* --- Auth errors: normal size, no shouting ---------------------------- */
+.auth-error {
+  display: block;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.6 !important;
+  margin-top: 8px;
+}
+
+/* --- Mobile tables: reflow into labelled cards (<=640px) --------------- */
+@media (max-width: 640px) {
+  .table-fill,
+  .table-fill thead,
+  .table-fill tbody,
+  .table-fill th,
+  .table-fill td,
+  .table-fill tr {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .table-fill thead {
+    display: none !important;
+  }
+
+  .table-fill {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  .table-fill tr {
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow-sm) !important;
+    margin-bottom: 16px !important;
+    overflow: hidden;
+  }
+
+  .table-fill tr:nth-child(odd) td,
+  .table-fill tr:hover td {
+    background: transparent !important;
+  }
+
+  .table-fill td {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: start !important;
+    padding: 12px 16px !important;
+    border-top: 1px solid var(--line) !important;
+  }
+
+  .table-fill td:first-child {
+    border-top: none !important;
+  }
+
+  .table-fill td::before {
+    content: attr(data-label);
+    font-weight: 800;
+    color: var(--navy);
+    flex: none;
+  }
+
+  .table-fill td .mo,
+  .table-fill td .cancel-btn {
+    margin-inline-start: auto;
+  }
+
+  .search-bar {
+    max-width: 100%;
+  }
+
+  .carForm {
+    width: 100% !important;
+    margin: 24px auto !important;
+    padding: 20px 16px !important;
+  }
+
+  .section-nav,
+  .form-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .login-container {
+    padding: 24px 12px !important;
+  }
 }

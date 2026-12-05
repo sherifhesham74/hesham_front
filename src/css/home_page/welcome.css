@@ -1,3 +1,11 @@
+/* Welcome section (currently unused on the live site) — the old version of
+   this file contained GLOBAL `img` rules (width 11rem + margin-left
+   -170px at <=425px, width 16rem at <=1024px) that shoved EVERY image on
+   the site — including the nav logo — off-screen on phones, plus a global
+   `.col { margin: 0 }` and a 400px-wide `.looking` box. All of that was
+   removed in the 2026-12-05 design polish; the rules that remain are
+   scoped to the welcome section and do not fight src/theme.css. */
+
 .welcome {
   font-weight: 700;
   font-size: 2.5rem;
@@ -19,14 +27,12 @@
   font-weight: 400;
   color: #2b2e4a;
   line-height: 26px;
-  font-weight: 400;
   margin-bottom: 65px;
 }
 
 .old img {
   display: inline-flex;
   width: 20rem;
-  margin-left: -150px;
   margin-top: 65px;
 }
 .looking {
@@ -52,81 +58,8 @@
   padding-right: 108px;
 }
 
-.button-5 {
-  align-items: center;
-  background-clip: padding-box;
-  background-color: #f29524;
-  border: 1px solid transparent;
-  border-radius: 0.7rem;
-  box-shadow: rgba(0, 0, 0, 0.02) 0 1px 3px 0;
-  box-sizing: border-box;
-  color: #fff;
-  cursor: pointer;
-  display: inline-flex;
-  font-family: system-ui, -apple-system, system-ui, "Helvetica Neue", Helvetica,
-    Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 600;
-  justify-content: center;
-  line-height: 1.25;
-  margin: 0;
-  min-height: 2rem;
-  padding: calc(0.875rem - 1px) calc(1.5rem - 1px);
-  position: relative;
-  text-decoration: none;
-  transition: all 250ms;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  vertical-align: baseline;
-  width: auto;
-}
-
-.button-5:hover,
-.button-5:focus {
-  background-color: #fb8332;
-  box-shadow: rgba(0, 0, 0, 0.1) 0 4px 12px;
-}
-
-.button-5:hover {
-  transform: translateY(-1px);
-}
-
-.button-5:active {
-  background-color: #c85000;
-  box-shadow: rgba(0, 0, 0, 0.06) 0 2px 4px;
-  transform: translateY(0);
-}
-
 .old {
   margin-bottom: 20px;
-}
-@media (max-width: 1024px) {
-  img {
-    width: 16rem !important;
-  }
-}
-@media (max-width: 425px) {
-  img {
-    width: 11rem !important;
-    height: 11rem !important;
-    margin-left: -170px !important;
-  }
-  div .col {
-    padding: 0 !important;
-  }
-  .looking {
-    width: 400px !important;
-  }
-  .col {
-    margin: 0 !important;
-  }
-}
-@media (max-width: 375px) {
-  img {
-    width: 10rem !important;
-    /* height: 10rem !important; */
-  }
 }
 .welcome-title {
   color: #2b2e4a;

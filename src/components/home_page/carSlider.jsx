@@ -1,5 +1,6 @@
 import React from "react";
 import { Container } from "reactstrap";
+import { PhoneIcon } from "../icons";
 
 /* Hero — static, no carousel. The old react-slick carousel used dead
    Facebook CDN backgrounds (no image ever decoded) and its Next/Prev
@@ -21,7 +22,7 @@ export default function CarSlider() {
           <h2 className="hero__subtitle">المحامي بالنقض</h2>
           <span className="hero__rule" aria-hidden="true" />
           <a href="tel:01000192918" className="btn reserve__btn hero__cta">
-            <i className="fas fa-phone-alt" aria-hidden="true"></i> رقم الهاتف
+            <PhoneIcon size={20} /> رقم الهاتف
           </a>
         </div>
       </Container>

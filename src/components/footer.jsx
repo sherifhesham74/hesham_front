@@ -1,5 +1,6 @@
 import React from "react";
 import "../css/Footer.css";
+import { ChevronIcon, PinIcon, PhoneIcon, FacebookIcon } from "./icons";
 const Footer = () => {
   return (
     <footer class="section">
@@ -9,37 +10,53 @@ const Footer = () => {
             <h4 class="text-uppercase text-light mb-4">خدماتنا</h4>
             <div class="d-flex flex-column justify-content-start">
               <a class="mb-2" href="/legislations">
-                <i class="fa fa-angle-right text-white mr-2"></i>التشريعات
+                <ChevronIcon size={16} /> التشريعات
               </a>
               <a class=" mb-2" href="/principles-judgments">
-                <i class="fa fa-angle-right text-white mr-2"></i>مبادئ و أحكام
+                <ChevronIcon size={16} /> مبادئ و أحكام
               </a>
-           
             </div>
           </div>
-   
+
+          <div class="col-lg-3 col-md-6 mb-5 footer-head">
+            <h4 class="text-uppercase text-light mb-4">روابط سريعة</h4>
+            <div class="d-flex flex-column justify-content-start">
+              <a class="mb-2" href="/">
+                <ChevronIcon size={16} /> الرئيسية
+              </a>
+              <a class="mb-2" href="/cassation-memos">
+                <ChevronIcon size={16} /> مذكرات النقض
+              </a>
+              <a class="mb-2" href="/add-file">
+                <ChevronIcon size={16} /> إضافة ملف
+              </a>
+              <a class="mb-2" href="/login">
+                <ChevronIcon size={16} /> تسجيل الدخول
+              </a>
+            </div>
+          </div>
+
           <div class="col-lg-3 col-md-6 mb-5 footer-head">
             <h4 class="text-uppercase text-light mb-4">معلومات</h4>
             <p class="mb-2">
-              <i class="fa fa-map-marker-alt text-white mr-3"></i>
-              مساكن حجازي - امام محكمة شبرا الخيمة
+              <PinIcon size={18} /> مساكن حجازي - امام محكمة شبرا الخيمة
             </p>
             <p class="mb-2">
-              <i class="fa fa-phone-alt text-white mr-3"></i>+(20) 01000192918
+              <PhoneIcon size={18} /> +(20) 01000192918
             </p>
           </div>
           <div class="col-lg-3 col-md-6 mb-5 footer-head">
-          <h4 class="text-uppercase text-light mb-4">تابعنا</h4>        
-              <div class="d-flex justify-content-start">
-           
+            <h4 class="text-uppercase text-light mb-4">تابعنا</h4>
+            <div class="d-flex justify-content-start">
               <a
-                class="btn btn-lg btn-dark btn-lg-square mr-2"
-                href="https://www.facebook.com/profile.php?id=100002322911206" 
+                class="btn btn-lg btn-dark btn-lg-square me-2"
+                href="https://www.facebook.com/profile.php?id=100002322911206"
                 target={"_blank"}
+                rel="noreferrer"
+                aria-label="فيسبوك"
               >
-                <i class="fab fa-facebook-f"></i>
+                <FacebookIcon size={20} />
               </a>
-             
             </div>
           </div>
         </div>

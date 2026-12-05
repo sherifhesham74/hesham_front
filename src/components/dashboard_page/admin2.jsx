@@ -4,6 +4,7 @@ import "../../css/dashboard_page/admin.css";
 import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { DownloadIcon, TrashIcon } from "../icons";
 /** احكام النقض    */
 
 
@@ -76,6 +77,13 @@ export function Admin2() {
 
   // const editCar = (carId) => {};
 
+  const formatDate = (value) => {
+    if (!value) return "—";
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) return d.toLocaleDateString("ar-EG");
+    return String(value);
+  };
+
   const query = searchQuery.trim().toLowerCase();
   let filteredCars = cars.filter((car) => {
     const ownerId =
@@ -124,7 +132,7 @@ export function Admin2() {
             <div className="search-bar">
               <input
                 type="text"
-                placeholder="Search"
+                placeholder="ابحث…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -146,29 +154,23 @@ export function Admin2() {
                   {filteredCars.map((car) => {
                     return (
                       <tr class="center-align car-row">
-                        <td className="table-info">
+                        <td className="table-info" data-label="تحميل الملف">
                           {/* <img src={`${car.image[0]}`} /> */}
-  <a className="mo" href={resolveImage(car.image)} target={"_blank"}  > Download  </a>                        </td>
-                        <td className="table-info text-center">
-                          <strong className="car-var"> {car.price} </strong>
+  <a className="mo" href={resolveImage(car.image)} target={"_blank"} rel="noreferrer">
+                            <DownloadIcon size={18} /> تحميل
+                          </a>                        </td>
+                        <td className="table-info text-center" data-label="التاريخ">
+                          <strong className="car-var">{formatDate(car.price)}</strong>
                         </td>
-                        <td className="table-info text-center">
-                          <strong className="car-var">{car.color || "—"} </strong>
+                        <td className="table-info text-center" data-label="الحالة">
+                          <strong className="car-var">{car.color || "—"}</strong>
                         </td>
-                        <td className="table-info text-center">
-                          {/* <button
-                            type="button"
-                            class="btn"
-                            onClick={() => editCar(car._id)}
-                          >
-                            <i class="fa fa-edit edit"></i>
-                          </button> */}
-                          <br />
+                        <td className="table-info text-center" data-label="حذف">
                           <button
                             class="button cancel-btn"
                             onClick={() => deleteCar(car._id)}
                           >
-                            <h4> حذف </h4>
+                            <TrashIcon size={18} /> حذف
                           </button>
                           
                         </td>

@@ -1,6 +1,7 @@
 import React from "react";
 import "../../css/home_page/services.css";
 import { Link } from "react-router-dom";
+import { GlobeIcon, ScalesIcon } from "../icons";
 
 export default function Servives() {
   return (
@@ -10,69 +11,28 @@ export default function Servives() {
          الخدمات
         </h1>
         <div className="box-container row">
-          {/* <div className="box col-lg-4 mx-2">
-            <div>
-              <i className="fas fa-car service-icon"></i>
-            </div>
-            <h4 className="service-sections">CAR SELLING</h4>
-            <p className="service-par">
-              Lorem, ipsum dolor sit amet consectetur adipisicing elit.
-              Corporis, nisi.
-            </p>
-            <button className="button-5">
-              <Link className="nav-link" to="/principles-judgments">
-                مبادئ وأحكام
-              </Link>
-            </button>
-          </div> */}
-{/* 
           <div className="box col-lg-4 mx-2">
             <div>
-              <i className="fas fa-tools service-icon"></i>
+              <GlobeIcon size={28} className="service-icon" />
             </div>
-            <h4 className="service-sections">PARTS REPAIR </h4>
-            <p className="service-par">
-              Lorem, ipsum dolor sit amet consectetur adipisicing elit.
-              Corporis, nisi.
-            </p>
+            <h4 className="service-sections">مصر الرقمية</h4>
             <button className="button-5">
-              <Link className="nav-link" to="/legislations">
-                التشريعات
-              </Link>
-            </button>
-          </div> */}
-          <div className="box col-lg-4 mx-2">
-          <h4 className="service-sections">مصر الرقمية</h4>
-            <button className="button-5">
-              <Link className="nav-link" to="https://digital.gov.eg/" target={"_blank"}>
+              <Link className="nav-link" to="https://digital.gov.eg/" target={"_blank"} rel="noreferrer">
                 بوابة مصر الرقمية
               </Link>
             </button>
           </div>
           <div className="box col-lg-4 mx-2">
-            
+            <div>
+              <ScalesIcon size={28} className="service-icon" />
+            </div>
             <h4 className="service-sections">محكمة النقض</h4>
             <button className="button-5">
-              <Link className="nav-link" to="https://www.cc.gov.eg/" target={"_blank"}>
+              <Link className="nav-link" to="https://www.cc.gov.eg/" target={"_blank"} rel="noreferrer">
                صفحة محكمة النقض
               </Link>
             </button>
           </div>
-          {/* <div className="box col-lg-4 mx-2">
-            <div>
-              <i className="fas fa-check-circle service-icon"></i>
-            </div>
-            <h4 className="service-sections">24/7 SUPPORT</h4>
-            <p className="service-par">
-              Lorem, ipsum dolor sit amet consectetur adipisicing elit.
-              Corporis, nisi.
-            </p>
-            <button className="button-5">
-              <Link className="nav-link" to="https://www.cc.gov.eg/legislations" target={"_blank"}>
-                التشريعات
-              </Link>
-            </button>
-          </div> */}
         </div>
       </div>
     </section>

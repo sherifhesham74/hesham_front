@@ -4,6 +4,7 @@ import "../../css/car_details/carDetails.css";
 import Details from "./details";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import { FacebookIcon, PinIcon } from "../icons";
 
 export default function CarDetails() {
   const [newCars, setnewCars] = useState([]);
@@ -144,13 +145,11 @@ export default function CarDetails() {
                   </a>
                   <br /> <br />
                   <ul>
-                    <a href={`${car.owner?.facebook}`} target={"_blank"}>
-                      <i class="fab fa-facebook-f"></i>
+                    <a href={`${car.owner?.facebook}`} target={"_blank"} rel="noreferrer">
+                      <FacebookIcon size={18} />
                     </a>
-                    <a href={`${car.owner?.location}`} target={"_blank"}>
-                      <i class="fas fa-thumbtack fa-x" aria-hidden="true">
-                        {" "}
-                      </i>
+                    <a href={`${car.owner?.location}`} target={"_blank"} rel="noreferrer">
+                      <PinIcon size={18} />
                     </a>
                   </ul>
                 </div>

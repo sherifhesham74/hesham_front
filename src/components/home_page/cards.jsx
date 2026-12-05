@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "../../css/home_page/cards.css";
 import api, { resolveImage } from "../../api";
 import { useNavigate } from "react-router-dom";
+import { CreditCardIcon } from "../icons";
 
 export function Cards() {
   let baseURL = "/newcars";
@@ -44,7 +45,7 @@ export function Cards() {
                   <h4 class="text-uppercase mb-3 mt-3">{`${card.name} ${card.model}`}</h4>
                   <div class="d-flex justify-content-center mb-4 cardddd">
                     <div class="card-price px-2">
-                      <i class="fa fa-solid fa-credit-card text-warning mr-1"></i>
+                      <CreditCardIcon size={18} className="text-warning me-1" />
                       <span class="font-weight-bold">EG {card.price}</span>
                     </div>
                   </div>

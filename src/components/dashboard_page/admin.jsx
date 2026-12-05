@@ -4,6 +4,7 @@ import "../../css/dashboard_page/admin.css";
 import api, { resolveImage } from "../../api";
 import { NavLink, useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import { DownloadIcon, TrashIcon } from "../icons";
 
 /** مذكرات النقض */
 export function Admin() {
@@ -114,7 +115,7 @@ export function Admin() {
             <div className="search-bar">
               <input
                 type="text"
-                placeholder="Search"
+                placeholder="ابحث…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -136,28 +137,27 @@ export function Admin() {
                     const fileUrl = resolveImage(car.image);
                     return (
                       <tr class="center-align car-row" key={car._id}>
-                        <td className="table-info">
+                        <td className="table-info" data-label="تحميل الملف">
                           {fileUrl ? (
                             <a className="mo" href={fileUrl} target={"_blank"} rel="noreferrer">
-                              Download
+                              <DownloadIcon size={18} /> تحميل
                             </a>
                           ) : (
                             "—"
                           )}
                         </td>
-                        <td className="table-info text-center">
+                        <td className="table-info text-center" data-label="التاريخ">
                           <strong className="car-var">{formatDate(car.price)}</strong>
                         </td>
-                        <td className="table-info text-center">
+                        <td className="table-info text-center" data-label="الحالة">
                           <strong className="car-var">{car.color || "—"}</strong>
                         </td>
-                        <td className="table-info text-center">
-                          <br />
+                        <td className="table-info text-center" data-label="حذف">
                           <button
                             class="button cancel-btn"
                             onClick={() => deleteCar(car._id)}
                           >
-                            <h4> حذف </h4>
+                            <TrashIcon size={18} /> حذف
                           </button>
                         </td>
                       </tr>

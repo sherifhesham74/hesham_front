@@ -16,7 +16,7 @@ export default function Accessory() {
         </Container>
       </section>
       <div className="container">
-        <div className=" col-4">
+        <div className="link-list">
       
 
           <button className="button-5">
@@ -24,25 +24,20 @@ export default function Accessory() {
                  جميع التشريعات
               </Link>
             </button>
-            <br />
-            <br />
-          <button className="button-5">
+
+<button className="button-5">
               <Link className="nav-link" to="https://www.cc.gov.eg/official_journal" target={"_blank"}>
                  الجريدة الرسمية
               </Link>
             </button>
-            <br />
-            <br />
 
-          <button className="button-5">
+<button className="button-5">
               <Link className="nav-link" to="https://www.cc.gov.eg/official_gazette" target={"_blank"}>
 الوقائع المصرية            
   </Link>
             </button>
-            <br />
-            <br />
 
-          <button className="button-5">
+<button className="button-5">
               <Link className="nav-link" to="https://www.cc.gov.eg/legislative_amendments" target={"_blank"}>
 القوانين الرئيسية  </Link>
             </button>

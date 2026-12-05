@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "../../css/car_shop/carshop.css";
 import api, { resolveImage } from "../../api";
+import { FacebookIcon, PinIcon, CreditCardIcon } from "../icons";
 
 export default function Carshop() {
   let { id } = useParams();
@@ -46,14 +47,14 @@ export default function Carshop() {
           <img src={resolveImage(shop.image)} id="c-wrench" />
           <ul>
             <li className="big">
-              <a href={`${shop?.facebook}`} target={"_blank"}>
-                <i class="fab fa-facebook-square fa-2x" aria-hidden="true"></i>
+              <a href={`${shop?.facebook}`} target={"_blank"} rel="noreferrer">
+                <FacebookIcon size={28} />
               </a>
             </li>
 
             <li>
-              <a href={`${shop?.location}`} target={"_blank"}>
-                <i class="fas fa-thumbtack fa-2x" aria-hidden="true"></i>
+              <a href={`${shop?.location}`} target={"_blank"} rel="noreferrer">
+                <PinIcon size={28} />
               </a>
             </li>
           </ul>
@@ -77,7 +78,7 @@ export default function Carshop() {
                       <h4 class="text-uppercase mb-4 mt-3">{`${card?.name} ${card?.model}`}</h4>
                       <div class="d-flex justify-content-center mb-4">
                         <div class="card-price px-2">
-                          <i class="fa fa-solid fa-credit-card text-warning mr-1"></i>
+                          <CreditCardIcon size={18} className="text-warning me-1" />
                           <span class="font-weight-bold">EG {card?.price}</span>
                         </div>
                       </div>

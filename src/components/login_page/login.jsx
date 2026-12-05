@@ -71,7 +71,7 @@ export default function Login() {
                   class="form-control"
                   id="Username"
                   aria-describedby="emailHelp"
-                  placeholder="User Name"
+                  placeholder="البريد الإلكتروني"
                   onChange={getFormValues}
                 />
               </div>
@@ -81,29 +81,27 @@ export default function Login() {
                   type="password"
                   class="form-control"
                   id="password"
-                  placeholder="password"
+                  placeholder="كلمة المرور"
                   onChange={getFormValues}
                 />
                 <div className="text-center">
-                  <span className="text-danger  fs-4">
-                    {errorValue.toLocaleUpperCase()}
-                  </span>
+                  <span className="text-danger auth-error">{errorValue}</span>
                 </div>
               </div>
               <div class="text-center input-1">
                 <button onClick={gologin} class="btn btn-color px-5 mb-5 w-100">
-                  Login
+                  تسجيل الدخول
                 </button>
               </div>
-              {/* <div id="emailHelp" class="form-text text-center mb-5 text-dark">
-                Not Registered?{" "}
+              <div id="emailHelp" class="form-text text-center mb-5 text-dark">
+                ليس لديك حساب؟{" "}
                 <a class="text-dark fw-bold">
                   {" "}
                   <NavLink class="c-a" to="/register">
-                    Create an Account
+                    إنشاء حساب
                   </NavLink>
                 </a>
-              </div> */}
+              </div>
               {/* <div className="text-center shopLogin">
                 <button onClick={() => shopLogin()}>Login as Seller</button>
               </div> */}
