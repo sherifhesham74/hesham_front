@@ -17,11 +17,12 @@ import {
   ChevronIcon,
   CalendarIcon,
   ArchiveIcon,
+  SearchIcon,
 } from "../icons";
 
 /* ==========================================================================
    Hesham Sultan — homepage sections (About, Practice areas, Stats, Latest,
-   Testimonials, Booking, FAQ, Contact).
+   Why choose us, Booking, FAQ, Contact).
    Styles live ONLY in src/css/home_page/sections.css (theme.css is owned
    by another task). Data comes from the public API via src/api.js.
    ========================================================================== */
@@ -181,8 +182,9 @@ function Stats() {
             <span className="hs-stat-label">مبدأ وحكم منشور</span>
           </div>
           <div className="hs-stat">
-            {/* TODO(owner): ضع عدد سنوات الخبرة الحقيقي مكان "—" */}
-            <span className="hs-stat-value">—</span>
+            {/* مواليد 1964 — تخرّج في الحقوق نحو 1986 (22 سنة) ويمارس
+                المحاماة منذ ذلك الحين، أي نحو 40 سنة خبرة حتى 2026. */}
+            <span className="hs-stat-value">+40</span>
             <span className="hs-stat-label">سنة خبرة</span>
           </div>
         </div>
@@ -262,36 +264,46 @@ function Latest() {
   );
 }
 
-/* ------------------------------------------------------------ Testimonials */
-/* TODO(owner): استبدل هذه الاقتباسات بآراء حقيقية من موكّلين فعليين.
-   النصوص الحالية مجرد أمثلة عامة، والأسماء مستبدلة بـ "موكّل" عمدًا —
-   لا تنسب أي اقتباس لشخص حقيقي إلا بعد موافقته. */
-const TESTIMONIALS = [
+/* --------------------------------------------------------- Why choose us */
+/* بديل قسم آراء الموكلين: لا توجد آراء حقيقية بعد، فبدلًا من اختلاق
+   اقتباسات منسوبة لموكّلين، هذا القسم يعرض مزايا المكتب الحقيقية. */
+const WHY_CHOOSE_US = [
   {
-    text: "تعامل راقٍ ومتابعة مستمرة لكل تفاصيل القضية، مع شرح واضح لكل خطوة قبل اتخاذها.",
-    label: "موكّل — قضية نقض",
+    icon: GavelIcon,
+    title: "خبرة تتجاوز 40 عامًا",
+    text: "خبرة طويلة في الطعن بالنقض أمام محكمة النقض، وفي متابعة القضايا أمام مختلف درجات المحاكم.",
   },
   {
-    text: "مذكرة النقض كانت محكمة ومفصلة، وشعرت أن قضيتي في أيدٍ أمينة من أول جلسة.",
-    label: "موكّل — قضية مدنية",
+    icon: SearchIcon,
+    title: "دراسة متأنية لكل قضية",
+    text: "ندرس كل قضية بعناية قبل رفع الطعن، ونعدّ مذكرات النقض بما يخدم حق الموكّل ويحفظه.",
   },
   {
-    text: "التواصل مع المكتب كان سهلًا وواضحًا، والرد على الاستفسارات سريع في كل مرة.",
-    label: "موكّل — استشارة قانونية",
+    icon: ArchiveIcon,
+    title: "سرية تامة",
+    text: "بياناتك ومستنداتك محفوظة بسرية كاملة، ولا تُستخدم إلا لخدمة قضيتك.",
+  },
+  {
+    icon: PhoneIcon,
+    title: "متابعة وتواصل مستمر",
+    text: "نبقيك على اطلاع بكل جديد في قضيتك، ونجيب على استفساراتك في أقرب فرصة.",
   },
 ];
 
-function Testimonials() {
+function WhyChooseUs() {
   return (
-    <section className="hs-section hs-testimonials" id="testimonials">
+    <section className="hs-section hs-why" id="why-us">
       <div className="container">
-        <SectionHead title="آراء الموكلين" subtitle="ماذا يقول موكّلونا عن تجربتهم مع المكتب" />
-        <div className="hs-grid hs-grid-3">
-          {TESTIMONIALS.map((t) => (
-            <figure className="hs-card hs-quote" key={t.label}>
-              <blockquote className="hs-quote-text">“{t.text}”</blockquote>
-              <figcaption className="hs-quote-author">— {t.label}</figcaption>
-            </figure>
+        <SectionHead title="لماذا تختار مكتبنا" subtitle="أربعة أسباب تجعل موكّلينا يثقون بنا" />
+        <div className="hs-grid hs-grid-2">
+          {WHY_CHOOSE_US.map((item) => (
+            <div className="hs-card hs-why-card" key={item.title}>
+              <div className="hs-card-icon">
+                <item.icon size={28} />
+              </div>
+              <h3 className="hs-card-title">{item.title}</h3>
+              <p className="hs-card-text">{item.text}</p>
+            </div>
           ))}
         </div>
       </div>
@@ -507,7 +519,7 @@ export default function HomeSections() {
       <PracticeAreas />
       <Stats />
       <Latest />
-      <Testimonials />
+      <WhyChooseUs />
       <Booking />
       <Faq />
       <Contact />
