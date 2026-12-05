@@ -47,7 +47,7 @@ export function Cart() {
   };
 
   const goshop = () => {
-    navigate("/principles-judgments");
+    navigate("/");
   };
   return (
     <div className="myCart">

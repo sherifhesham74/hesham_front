@@ -21,8 +21,6 @@ import { Admin5 } from "./components/dashboard_page/admin5";
 import { Admin6 } from "./components/dashboard_page/admin6";
 import { Admin7 } from "./components/dashboard_page/admin7";
 import LoginCarsShop from "./components/login_page/login_cars_shop";
-import Accessory from "./components/accessories_page/accessory";
-import Accdetails from "./components/accessory_details/accdetails";
 import { Cart } from "./components/cart/cart";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
@@ -91,12 +89,6 @@ function App() {
         <Route path="/carshop/:id" element={<Carshop />} />
         <Route path="/maintenance" element={<Maintenance />} />
         <Route path="/schools" element={<School />} />
-        <Route path="/principles-judgments" element={<Accessory />} />
-        <Route path="/accessories" element={<Navigate to="/principles-judgments" replace />} />
-        <Route path="/principle" element={<Accdetails />} />
-        <Route path="/principle/:id" element={<Accdetails />} />
-        <Route path="/accessorydetails" element={<Navigate to="/principle" replace />} />
-        <Route path="/accessorydetails/:id" element={<Accdetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/shopLogin" element={<LoginCarsShop />} />
         <Route path="/register" element={<Register />} />

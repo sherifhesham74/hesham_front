@@ -13,9 +13,6 @@ const Footer = () => {
               <a class="mb-2" href="/legislations">
                 <ChevronIcon size={16} /> التشريعات
               </a>
-              <a class=" mb-2" href="/principles-judgments">
-                <ChevronIcon size={16} /> مبادئ و أحكام
-              </a>
             </div>
           </div>
 
@@ -24,12 +21,6 @@ const Footer = () => {
             <div class="d-flex flex-column justify-content-start">
               <a class="mb-2" href="/">
                 <ChevronIcon size={16} /> الرئيسية
-              </a>
-              <a class="mb-2" href="/cassation-memos">
-                <ChevronIcon size={16} /> مذكرات النقض
-              </a>
-              <a class="mb-2" href="/add-file">
-                <ChevronIcon size={16} /> إضافة ملف
               </a>
               <a class="mb-2" href="/login">
                 <ChevronIcon size={16} /> تسجيل الدخول

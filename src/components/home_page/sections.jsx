@@ -4,7 +4,6 @@ import "../../css/home_page/sections.css";
 import api from "../../api";
 import PhoneChooser from "../PhoneChooser";
 import {
-  ScalesIcon,
   GavelIcon,
   FileIcon,
   CreditCardIcon,
@@ -55,9 +54,11 @@ function About() {
     <section className="hs-section hs-about" id="about">
       <div className="container">
         <div className="hs-about-inner">
-          <div className="hs-about-badge">
-            <ScalesIcon size={44} />
-          </div>
+          <img
+            className="hs-about-photo"
+            src="/hesham.jpg"
+            alt="الأستاذ هشام سلطان — المحامي بالنقض"
+          />
           <div>
             <SectionHead title="نبذة عن المحامي" />
             <p className="hs-about-text">
@@ -146,18 +147,18 @@ function PracticeAreas() {
 
 /* ------------------------------------------------------------------ Stats */
 function Stats() {
-  const [counts, setCounts] = useState({ memos: null, judgments: null, principles: null });
+  const [counts, setCounts] = useState({ memos: null, judgments: null, cases: null });
 
   useEffect(() => {
     let alive = true;
     Promise.allSettled([
       api.get("/memos"),
       api.get("/judgments"),
-      api.get("/accessories"),
-    ]).then(([memos, judgments, principles]) => {
+      api.get("/cases"),
+    ]).then(([memos, judgments, cases]) => {
       if (!alive) return;
       const len = (r) => (r.status === "fulfilled" && Array.isArray(r.value.data) ? r.value.data.length : 0);
-      setCounts({ memos: len(memos), judgments: len(judgments), principles: len(principles) });
+      setCounts({ memos: len(memos), judgments: len(judgments), cases: len(cases) });
     });
     return () => {
       alive = false;
@@ -178,8 +179,8 @@ function Stats() {
             <span className="hs-stat-label">حكم نقض</span>
           </div>
           <div className="hs-stat">
-            <span className="hs-stat-value">{show(counts.principles)}</span>
-            <span className="hs-stat-label">مبدأ وحكم منشور</span>
+            <span className="hs-stat-value">{show(counts.cases)}</span>
+            <span className="hs-stat-label">قضية مسجلة</span>
           </div>
           <div className="hs-stat">
             {/* مواليد 1964 — تخرّج في الحقوق نحو 1986 (22 سنة) ويمارس
@@ -199,24 +200,17 @@ function Latest() {
 
   useEffect(() => {
     let alive = true;
-    Promise.allSettled([api.get("/judgments"), api.get("/accessories")]).then(
-      ([judgments, principles]) => {
+    api
+      .get("/judgments")
+      .then((r) => {
         if (!alive) return;
-        const list = [];
-        if (judgments.status === "fulfilled" && Array.isArray(judgments.value.data)) {
-          judgments.value.data.forEach((it) =>
-            list.push({ ...it, kind: "حكم نقض", to: null })
-          );
-        }
-        if (principles.status === "fulfilled" && Array.isArray(principles.value.data)) {
-          principles.value.data.forEach((it) =>
-            list.push({ ...it, kind: "مبدأ", to: `/principle/${it._id}` })
-          );
-        }
+        const list = Array.isArray(r.data) ? [...r.data] : [];
         list.sort((a, b) => new Date(b.price || 0) - new Date(a.price || 0));
         setItems(list.slice(0, 4));
-      }
-    );
+      })
+      .catch(() => {
+        if (alive) setItems([]);
+      });
     return () => {
       alive = false;
     };
@@ -226,27 +220,19 @@ function Latest() {
     <section className="hs-section" id="latest">
       <div className="container">
         <SectionHead
-          title="آخر أحكام ومبادئ النقض"
-          subtitle="أحدث ما تم نشره من أحكام ومبادئ محكمة النقض على الموقع"
+          title="آخر أحكام النقض"
+          subtitle="أحدث ما تم نشره من أحكام النقض على الموقع"
         />
         {items === null ? (
           <p className="hs-empty">جارٍ تحميل أحدث الأحكام…</p>
         ) : items.length === 0 ? (
-          <p className="hs-empty">لا توجد أحكام أو مبادئ منشورة بعد — تابعنا قريبًا.</p>
+          <p className="hs-empty">لا توجد أحكام منشورة بعد — تابعنا قريبًا.</p>
         ) : (
           <div className="hs-grid hs-grid-2">
             {items.map((it) => (
               <article className="hs-card hs-latest-card" key={it._id}>
-                <span className="hs-badge">{it.kind}</span>
-                <h3 className="hs-card-title">
-                  {it.to ? (
-                    <Link className="hs-card-link" to={it.to}>
-                      {it.color || it.name || "بدون عنوان"}
-                    </Link>
-                  ) : (
-                    it.color || it.name || "بدون عنوان"
-                  )}
-                </h3>
+                <span className="hs-badge">حكم نقض</span>
+                <h3 className="hs-card-title">{it.color || it.name || "بدون عنوان"}</h3>
                 <p className="hs-card-meta">
                   <CalendarIcon size={16} /> {formatDate(it.price)}
                 </p>
@@ -255,8 +241,8 @@ function Latest() {
           </div>
         )}
         <div className="hs-center">
-          <Link className="hs-btn hs-btn-navy" to="/principles-judgments">
-            عرض المزيد من المبادئ والأحكام
+          <Link className="hs-btn hs-btn-navy" to="/cassation-judgments">
+            عرض المزيد من أحكام النقض
           </Link>
         </div>
       </div>

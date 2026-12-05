@@ -90,8 +90,8 @@ const Header = () => {
     <header>
       <CarSlider></CarSlider>
       {/* <Welcome></Welcome> */}
-      <Servives></Servives>
       <HomeSections></HomeSections>
+      <Servives></Servives>
       {/* <ReactCardSlider shops={shops} /> */}
       {/* <Cards></Cards> */}
       

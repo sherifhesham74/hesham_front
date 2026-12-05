@@ -192,7 +192,7 @@ export default function Payment() {
           address: "",
         });
         cardElement.clear();
-        navag("/principles-judgments");
+        navag("/");
       }, 2000);
     } catch (error) {
       setError(error.message);
