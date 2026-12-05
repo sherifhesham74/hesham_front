@@ -1,7 +1,7 @@
 import api from "../../api";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { startAuthentication, browserSupportsWebAuthn, browserSupportsWebAuthnAutofill, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { domainMismatchMessage, getRpIdFromOptions } from "../../utils/passkey";
 import { FingerprintIcon } from "../icons";
 import PasskeyPrompt from "../PasskeyPrompt";
@@ -126,8 +126,12 @@ export default function Login() {
   };
 
   // Fingerprint (passkey) login — an additional method; password login
-  // above is untouched. Requires the email first: the server looks up
-  // the account's stored passkeys by email.
+  // above is untouched. The email is OPTIONAL: when it is filled in,
+  // the server scopes the ceremony to that account's passkeys; when it
+  // is empty, a usernameless (discoverable-credential) ceremony runs
+  // and the browser offers the enrolled passkey directly — no email
+  // needed. Registration must have created a discoverable credential
+  // (residentKey "required" on the server) for the usernameless path.
   const loginWithPasskey = async () => {
     setPasskeyError("");
     if (!browserSupportsWebAuthn()) {
@@ -135,16 +139,15 @@ export default function Login() {
       return;
     }
     const email = (formValue.email || "").trim();
-    if (!email) {
-      setPasskeyError("أدخل البريد الإلكتروني أولًا");
-      return;
-    }
     setPasskeyBusy(true);
     // Kept outside the try so the SecurityError safety net below can
     // name the correct domain even when the ceremony itself throws.
     let rpId = "";
     try {
-      const optRes = await api.post("/users/passkey/login/options", { email });
+      const optRes = await api.post(
+        "/users/passkey/login/options",
+        email ? { email } : {}
+      );
       rpId = getRpIdFromOptions(optRes.data.options);
       if (rpId && rpId !== window.location.hostname) {
         setPasskeyError(domainMismatchMessage(rpId));
@@ -154,7 +157,7 @@ export default function Login() {
         optionsJSON: optRes.data.options,
       });
       const verifyRes = await api.post("/users/passkey/login/verify", {
-        email,
+        ...(email ? { email } : {}),
         assertionResponse: assertion,
         challengeToken: optRes.data.challengeToken,
       });
@@ -180,6 +183,53 @@ export default function Login() {
       setPasskeyBusy(false);
     }
   };
+
+  // Passkey autofill (conditional mediation): while the login page is
+  // open, the browser can offer the enrolled passkey as an autofill
+  // suggestion on the email field — tapping it logs in directly, no
+  // button press needed. Runs a usernameless ceremony in the
+  // background; it is SILENT by design — every failure (browser has
+  // no autofill support, no passkey enrolled anywhere, wrong domain,
+  // user dismisses the suggestion) is swallowed, the "دخول بالبصمة"
+  // button above stays the visible path. Starting another ceremony
+  // (the button, or the password form) aborts this one automatically
+  // via the library's WebAuthnAbortService; unmount cancels it too.
+  useEffect(() => {
+    if (!webauthnSupported || showReset) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!(await browserSupportsWebAuthnAutofill())) return;
+        const optRes = await api.post("/users/passkey/login/options", {});
+        if (cancelled) return;
+        const rpId = getRpIdFromOptions(optRes.data.options);
+        if (rpId && rpId !== window.location.hostname) return;
+        const assertion = await startAuthentication({
+          optionsJSON: optRes.data.options,
+          useBrowserAutofill: true,
+        });
+        if (cancelled) return;
+        const verifyRes = await api.post("/users/passkey/login/verify", {
+          assertionResponse: assertion,
+          challengeToken: optRes.data.challengeToken,
+        });
+        if (cancelled) return;
+        if (verifyRes.data && verifyRes.data.token) {
+          setAuthToken(verifyRes.data.token);
+          navigate("/add-file");
+          window.location.reload();
+        }
+      } catch (_) {
+        // Silent on purpose (see the comment above): AbortError when
+        // the user starts another ceremony, no passkey enrolled, an
+        // expired challenge after the page sat open, etc.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      WebAuthnAbortService.cancelCeremony();
+    };
+  }, [webauthnSupported, showReset]);
 
   useEffect(() => {
     setWebauthnSupported(browserSupportsWebAuthn());
@@ -211,6 +261,7 @@ export default function Login() {
                 <input
                   name="email"
                   type="text"
+                  autoComplete="username webauthn"
                   class="form-control"
                   id="Username"
                   aria-describedby="emailHelp"

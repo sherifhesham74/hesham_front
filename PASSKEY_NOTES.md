@@ -22,15 +22,32 @@ before — fingerprint is an **additional** login method.
 - `register/options` body: `{}`. Returns `{ options, challengeToken }`.
   `userName`/`userDisplayName` are the user's email; `userID` is the user's
   UUID. `authenticatorSelection` is `{ authenticatorAttachment: "platform",
-  residentKey: "preferred", userVerification: "preferred" }` so the phone's
-  built-in fingerprint sensor is preferred. `attestationType` is `"none"`.
+  residentKey: "required", userVerification: "preferred" }` so the phone's
+  built-in fingerprint sensor is preferred AND every new credential is
+  discoverable (a resident key) — required for usernameless login
+  (changed from `"preferred"` 2026-12-05; a credential enrolled earlier
+  with `"preferred"` still works for email-scoped login, but only a
+  discoverable credential can be offered without an email).
+  `attestationType` is `"none"`.
 - `register/verify` body: `{ attestationResponse, challengeToken }`.
   Returns `{ verified: true }`.
-- `login/options` body: `{ email }`. Returns `{ options, challengeToken }`
-  with `allowCredentials` = the account's stored credential ids. If the
+- `login/options` body: `{ email? }` — the email is OPTIONAL since
+  2026-12-05. With an email: returns `{ options, challengeToken }`
+  with `allowCredentials` = the account's stored credential ids; if the
   account has no passkey yet: HTTP 400 `{ error: "لم يتم تسجيل بصمة لهذا
-  الحساب بعد" }`.
-- `login/verify` body: `{ email, assertionResponse, challengeToken }`.
+  الحساب بعد" }`. WITHOUT an email: usernameless options with NO
+  `allowCredentials` — the browser offers whatever passkey is enrolled
+  on the device; the challenge token carries `email: null`. If no user
+  anywhere has a passkey, the same Arabic error is returned instead of
+  starting a pointless ceremony.
+- `login/verify` body: `{ email?, assertionResponse, challengeToken }`.
+  The user is resolved two ways: if the challenge token carries an
+  email (email-scoped flow), the account is looked up by that email and
+  the returned credential id must belong to it; if it carries no email
+  (usernameless flow), the account is found by scanning the `users`
+  table for the credential id in the assertion (the table is tiny, a
+  scan is fine — no new table or index). An unknown credential id
+  returns the same generic Arabic error as an unknown email.
   Returns the **same shape as password login**: `{ email, token, id,
   hasPasskey: true }` with the normal 3-day JWT. The stored counter is
   updated on success (replay protection).
@@ -62,7 +79,9 @@ The options endpoint signs a short-lived JWT (5 minutes, same
 `JWT_SECRET`) carrying `{ type: "passkey-reg" | "passkey-auth", email,
 challenge }`. The client sends it back with the verify call; the server
 verifies the signature instead of storing the challenge. A token of the
-wrong type or for another email is rejected.
+wrong type or for another email is rejected. For usernameless login
+challenges `email` is `null` — the user is then resolved by credential
+id instead of by email.
 
 ## Storage
 
@@ -85,13 +104,32 @@ passkeys per user are allowed. No new table, no schema change — the
 ## Frontend
 
 - Login page (`src/components/login_page/login.jsx`): a
-  "دخول بالبصمة" button under the login button. It asks for the email
-  first (the server looks up the account's passkeys by email), then runs
-  `startAuthentication()` and stores the returned token exactly like
-  password login does (same `localStorage` key, same navigation to
-  `/add-file`). If the browser has no WebAuthn support the button is
-  disabled with a hint. Errors are shown in Arabic (no passkey enrolled,
-  fingerprint cancelled, …).
+  "دخول بالبصمة" button under the login button. **The email is no
+  longer required** (since 2026-12-05): tapping the button with the
+  email field empty starts a usernameless ceremony — the browser offers
+  the enrolled passkey and the fingerprint prompt appears, logging him
+  in directly with no email typed. If an email IS typed, the old
+  email-scoped flow runs (allowCredentials = that account's passkeys).
+  The button stores the returned token exactly like password login
+  does (same `localStorage` key, same navigation to `/add-file`). If
+  the browser has no WebAuthn support the button is disabled with a
+  hint. Errors are shown in Arabic (no passkey enrolled, fingerprint
+  cancelled, …).
+- **Passkey autofill (conditional mediation, added 2026-12-05).** The
+  email field carries `autoComplete="username webauthn"` and, while the
+  login page is open and the browser supports it
+  (`browserSupportsWebAuthnAutofill()`), a silent usernameless ceremony
+  runs in the background so the browser can offer the enrolled passkey
+  as an autofill suggestion on the email field — tapping the suggestion
+  logs in directly. It is silent by design: every failure (no autofill
+  support, no passkey enrolled anywhere, wrong domain, expired
+  5-minute challenge after the page sat open, user dismisses the
+  suggestion) is swallowed and the "دخول بالبصمة" button stays the
+  visible path. Starting another ceremony (the button, or the password
+  form) aborts it automatically via the library's
+  `WebAuthnAbortService`; unmounting the page cancels it too. The
+  conditional ceremony's verify call is the same usernameless verify
+  as the button flow (no email sent).
 - **Post-login enrollment prompt (added 2026-12-05)** — after a
   successful PASSWORD login, when the response says `hasPasskey: false`,
   a modal dialog (`src/components/PasskeyPrompt.jsx`, styled in
@@ -181,9 +219,13 @@ nothing. Causes, in order — #1 is now confirmed, not just likely:
 3. Wait for "تم تسجيل البصمة بنجاح" (the page then continues to the
    files page by itself).
 4. Log out (خروج).
-5. On the login page, type the email, then tap **"دخول بالبصمة"** and use
-   the fingerprint. No password needed afterwards; password login stays
-   available as a fallback.
+5. On the login page, tap **"دخول بالبصمة"** directly — **no email
+   needed**: the browser offers the enrolled passkey, use the
+   fingerprint, and you are in. (Typing the email first still works —
+   it just scopes the ceremony to that account.) No password needed
+   afterwards; password login stays available as a fallback. The
+   enrolled passkey may also appear as a suggestion on the email field
+   itself — tapping it logs in too.
 - The old "تسجيل بصمة" button in the top menu still works as a
   fallback (it is inside the hamburger menu on mobile, so open the
   menu first).
@@ -195,7 +237,7 @@ nothing. Causes, in order — #1 is now confirmed, not just likely:
   PostgREST + the real server) against the mock PostgREST
   (`mock-postgrest.js`) + the real server
   (`SUPABASE_URL=http://localhost:5433`, throwaway `JWT_SECRET`).
-  **21/21 checks passed**, including a full simulated WebAuthn ceremony
+  **29/29 checks passed**, including a full simulated WebAuthn ceremony
   with a real P-256 keypair: registration verified and stored, login
   options returned `allowCredentials`, authentication verified and
   returned the same `{ email, token, id }` shape as password login, the
@@ -204,14 +246,24 @@ nothing. Causes, in order — #1 is now confirmed, not just likely:
   new checks cover the post-login prompt's server side: password login
   on a fresh account returns `hasPasskey: false`, after enrollment it
   returns `hasPasskey: true`, and passkey login/verify returns
-  `hasPasskey: true`.
-- **NOT tested: the React dialog itself.** The harness exercises the
-  HTTP layer only; the `PasskeyPrompt` dialog logic (once-per-login,
-  dismiss-then-navigate, retry, unsupported-browser message) was
-  verified by code review + a passing production build, and its
-  strings were confirmed present in the built bundle (Arabic is
-  Unicode-escaped there). Only a real phone can prove the dialog +
-  fingerprint prompt end to end.
+  `hasPasskey: true`. The eight newest checks cover usernameless login:
+  registration options require `residentKey: "required"`; usernameless
+  login/options with no passkeys anywhere returns the same Arabic error;
+  usernameless login/options returns options with no `allowCredentials`
+  and a challenge token carrying `email: null`; usernameless
+  login/verify (no email sent) returns the correct user + a working
+  token and updates the counter to 2; an unknown credential id returns
+  the generic Arabic error. The reset-test harness still passes too
+  (**19/19**).
+- **NOT tested: the React login page itself.** The harness exercises
+  the HTTP layer only; the button-without-email flow, the passkey
+  autofill ceremony, and the `PasskeyPrompt` dialog logic were verified
+  by code review + a passing production build, and the autofill
+  strings (`username webauthn`, `useBrowserAutofill`,
+  `WebAuthnAbortService`) were confirmed present in the built bundle.
+  Only a real phone can prove the fingerprint prompt, the
+  discoverable-credential offer, and the autofill suggestion end to
+  end.
 - **NOT tested: the real fingerprint ceremony on a physical phone.**
   The simulated authenticator proves the server logic, but only the
   owner's phone can prove the fingerprint prompt, `startRegistration()` /

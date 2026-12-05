@@ -9,7 +9,9 @@
 // options endpoint signs a short-lived JWT (5 minutes, same JWT_SECRET)
 // carrying { type, email, challenge }; the client sends it back with the
 // verify call and the server verifies the signature instead of storing
-// the challenge anywhere.
+// the challenge anywhere. `email` is null for usernameless
+// (discoverable-credential) login challenges — the user is then resolved
+// by the credential id in the assertion instead of by email.
 //
 // Storage: each user's passkeys live in their `users` doc as a `passkeys`
 // array [{ id, publicKey (base64url), counter, transports, deviceType,
@@ -73,10 +75,14 @@ function signChallenge({ type, email, challenge }) {
 
 function readChallengeToken(token, expectedType) {
   const decoded = jwt.verify(token, getSecret());
+  // `email` is NOT required here: usernameless login challenges carry
+  // email: null, and the user is resolved by credential id instead.
+  // Callers that need an email check it themselves (register/verify
+  // compares decoded.email with the logged-in user; login/verify
+  // compares it with the body email when one was given).
   if (
     !decoded ||
     decoded.type !== expectedType ||
-    !decoded.email ||
     !decoded.challenge
   ) {
     throw new Error("Invalid challenge token");
@@ -164,7 +170,10 @@ async function passkeyRegisterOptions(req, res) {
       })),
       authenticatorSelection: {
         authenticatorAttachment: "platform",
-        residentKey: "preferred",
+        // "required" makes every new credential discoverable (a resident
+        // key), so it can be used for usernameless login — the browser
+        // offers the enrolled passkey without the user typing an email.
+        residentKey: "required",
         userVerification: "preferred",
       },
     });
@@ -225,33 +234,58 @@ async function passkeyRegisterVerify(req, res) {
   }
 }
 
-// POST /users/passkey/login/options — no auth. Body: { email }.
-// 400 with an Arabic message when the account has no passkey yet.
+// POST /users/passkey/login/options — no auth. Body: { email? }.
+// With an email: current behavior — allowCredentials = that account's
+// stored passkeys; 400 with an Arabic message when the account has no
+// passkey yet (unknown email gives the same message, no enumeration
+// leak). WITHOUT an email: usernameless (discoverable-credential)
+// options with no allowCredentials — the browser offers whatever
+// passkey is enrolled on the device; the challenge token carries
+// email: null and login/verify resolves the user by credential id.
+// If no user anywhere has a passkey, the same Arabic error is
+// returned so the client does not start a pointless ceremony.
 async function passkeyLoginOptions(req, res) {
   try {
     const { email } = req.body || {};
-    if (!email) {
-      return res.status(400).json({ error: "أدخل البريد الإلكتروني أولًا" });
+    const trimmed = (email || "").trim();
+    const { rpID } = getRpConfig(req);
+    if (trimmed) {
+      const user = await User.findOne({ email: trimmed });
+      const passkeys = user ? getPasskeys(user) : [];
+      if (!user || passkeys.length === 0) {
+        return res
+          .status(400)
+          .json({ error: "لم يتم تسجيل بصمة لهذا الحساب بعد" });
+      }
+      const options = await generateAuthenticationOptions({
+        rpID,
+        allowCredentials: passkeys.map((p) => ({
+          id: p.id,
+          transports: p.transports,
+        })),
+        userVerification: "preferred",
+      });
+      const challengeToken = signChallenge({
+        type: "passkey-auth",
+        email: user.email,
+        challenge: options.challenge,
+      });
+      return res.json({ options, challengeToken });
     }
-    const user = await User.findOne({ email });
-    const passkeys = user ? getPasskeys(user) : [];
-    if (!user || passkeys.length === 0) {
+    // Usernameless: only worth offering if at least one passkey exists.
+    const all = await User.find();
+    if (!all.some((u) => getPasskeys(u).length > 0)) {
       return res
         .status(400)
         .json({ error: "لم يتم تسجيل بصمة لهذا الحساب بعد" });
     }
-    const { rpID } = getRpConfig(req);
     const options = await generateAuthenticationOptions({
       rpID,
-      allowCredentials: passkeys.map((p) => ({
-        id: p.id,
-        transports: p.transports,
-      })),
       userVerification: "preferred",
     });
     const challengeToken = signChallenge({
       type: "passkey-auth",
-      email: user.email,
+      email: null,
       challenge: options.challenge,
     });
     res.json({ options, challengeToken });
@@ -261,33 +295,59 @@ async function passkeyLoginOptions(req, res) {
 }
 
 // POST /users/passkey/login/verify — no auth.
-// Body: { email, assertionResponse, challengeToken }.
-// Returns the SAME shape as password login: { email, token, id, hasPasskey }
-// (hasPasskey is always true here — the user just logged in with one).
+// Body: { email?, assertionResponse, challengeToken }.
+// The user is resolved two ways: if the challenge token carries an
+// email (email-scoped flow), the account is looked up by that email
+// and the returned credential id must belong to it; if it carries no
+// email (usernameless flow), the account is found by scanning the
+// users table for the credential id in the assertion (the table is
+// tiny, a scan is fine). Unknown credential id returns the same
+// generic Arabic error as unknown email. Returns the SAME shape as
+// password login: { email, token, id, hasPasskey } (hasPasskey is
+// always true here — the user just logged in with one).
 async function passkeyLoginVerify(req, res) {
   try {
     const { email, assertionResponse, challengeToken } = req.body || {};
-    if (!email || !assertionResponse || !challengeToken) {
+    if (!assertionResponse || !challengeToken) {
       return res.status(400).json({ error: "بيانات الدخول غير مكتملة" });
     }
-    let challenge;
+    let decoded;
     try {
-      const decoded = readChallengeToken(challengeToken, "passkey-auth");
-      if (decoded.email !== email) {
-        return res.status(400).json({ error: "رمز التحقق غير صالح" });
-      }
-      challenge = decoded.challenge;
+      decoded = readChallengeToken(challengeToken, "passkey-auth");
     } catch (_) {
       return res.status(400).json({ error: "انتهت صلاحية الدخول، حاول مرة أخرى" });
     }
-    const user = await User.findOne({ email });
-    const passkeys = user ? getPasskeys(user) : [];
-    const stored = passkeys.find((p) => p.id === assertionResponse.id);
+    let user = null;
+    let stored = null;
+    if (decoded.email) {
+      // Email-scoped flow: the body email must match the token.
+      const bodyEmail = (email || "").trim();
+      if (!bodyEmail || decoded.email !== bodyEmail) {
+        return res.status(400).json({ error: "رمز التحقق غير صالح" });
+      }
+      user = await User.findOne({ email: bodyEmail });
+      const passkeys = user ? getPasskeys(user) : [];
+      stored = passkeys.find((p) => p.id === assertionResponse.id);
+    } else {
+      // Usernameless flow: resolve the account by credential id.
+      const all = await User.find();
+      for (const candidate of all) {
+        const found = getPasskeys(candidate).find(
+          (p) => p.id === assertionResponse.id
+        );
+        if (found) {
+          user = candidate;
+          stored = found;
+          break;
+        }
+      }
+    }
     if (!user || !stored) {
       return res
         .status(400)
         .json({ error: "هذه البصمة غير مسجلة لهذا الحساب" });
     }
+    const challenge = decoded.challenge;
     const { rpID, origin } = getRpConfig(req);
     let verification;
     try {
@@ -308,6 +368,7 @@ async function passkeyLoginVerify(req, res) {
     // Update the stored counter (replay protection) and log the user in
     // exactly like password login does.
     const newCounter = verification.authenticationInfo.newCounter;
+    const passkeys = getPasskeys(user);
     const updated = passkeys.map((p) =>
       p.id === stored.id ? { ...p, counter: newCounter } : p
     );
