@@ -1530,3 +1530,202 @@ nav #lastnav {
     padding: 24px 12px !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Phone contact chooser (hero + footer) — one tap offers call or
+   WhatsApp. Bottom sheet on phones, centred card on wider screens. */
+/* ------------------------------------------------------------------ */
+.phone-chooser__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(10, 20, 40, 0.62);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  animation: phone-chooser-fade 0.18s ease;
+}
+
+@keyframes phone-chooser-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.phone-chooser__dialog {
+  background: #fff;
+  color: var(--navy);
+  width: 100%;
+  max-width: 480px;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 18px 22px;
+  box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.35);
+  animation: phone-chooser-up 0.22s ease;
+}
+
+@keyframes phone-chooser-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 576px) {
+  .phone-chooser__overlay {
+    align-items: center;
+    padding: 16px;
+  }
+
+  .phone-chooser__dialog {
+    border-radius: 20px;
+    max-width: 380px;
+    box-shadow: var(--shadow);
+  }
+}
+
+.phone-chooser__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.phone-chooser__title {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.phone-chooser__close {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--gold-soft);
+  color: var(--navy);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-chooser__close:hover {
+  background: var(--gold-2);
+}
+
+.phone-chooser__number {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--navy-3);
+  margin: 4px 0 16px;
+}
+
+.phone-chooser__option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border: 1px solid #e3e6ee;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.phone-chooser__option:hover,
+.phone-chooser__option:focus {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.phone-chooser__icon {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-chooser__icon--call {
+  background: var(--navy);
+  color: #fff;
+}
+
+.phone-chooser__icon--whatsapp {
+  background: #25d366;
+  color: #fff;
+}
+
+.phone-chooser__texts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.phone-chooser__label {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.phone-chooser__hint {
+  font-size: 0.85rem;
+  color: #5a6478;
+}
+
+.phone-chooser__cancel {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border-radius: 12px;
+  border: 1px solid #e3e6ee;
+  background: #f4f6fa;
+  color: var(--navy);
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.phone-chooser__cancel:hover {
+  background: #e9edf3;
+}
+
+/* Footer phone line: looks like the surrounding footer text, but is a
+   button that opens the chooser. */
+.phone-chooser__footer-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.phone-chooser__footer-btn:hover {
+  color: var(--gold-2);
+}

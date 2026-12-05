@@ -46,12 +46,16 @@ const Navs = () => {
             <NavLink className="nav-link" to="/principles-judgments">
               مبادئ و أحكام
             </NavLink>
-            <NavLink className="nav-link" to="/cassation-memos">
-              مذكرات النقض
-            </NavLink>
-            <NavLink className="nav-link" to="/add-file">
-              إضافة ملف
-            </NavLink>
+            {token && (
+              <>
+                <NavLink className="nav-link" to="/cassation-memos">
+                  مذكرات النقض
+                </NavLink>
+                <NavLink className="nav-link" to="/add-file">
+                  إضافة ملف
+                </NavLink>
+              </>
+            )}
           </Nav>
           <Nav>
             {!token && (

@@ -6,6 +6,7 @@ import Welcome from "./welcome";
 import { Cards } from "./cards";
 import ReactCardSlider from "./reactCardSlider";
 import Servives from "./services";
+import HomeSections from "./sections";
 import { useEffect, useState } from "react";
 import api from "../../api";
 import { useNavigate } from "react-router-dom";
@@ -90,6 +91,7 @@ const Header = () => {
       <CarSlider></CarSlider>
       {/* <Welcome></Welcome> */}
       <Servives></Servives>
+      <HomeSections></HomeSections>
       {/* <ReactCardSlider shops={shops} /> */}
       {/* <Cards></Cards> */}
       

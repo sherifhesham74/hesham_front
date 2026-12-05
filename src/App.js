@@ -34,6 +34,16 @@ const stripePromise = process.env.REACT_APP_STRIPE_KEY
   ? loadStripe(process.env.REACT_APP_STRIPE_KEY)
   : null; // null is valid for <Elements> - payments stay disabled until a key is set
 
+// Files and uploads are for logged-in users only: visiting a protected
+// route without an authToken sends the visitor to /login. Login stores the
+// token in localStorage ("authToken") and reloads, so the guard re-checks
+// on every page load.
+function RequireAuth({ children }) {
+  const token = localStorage.getItem("authToken");
+  if (!token) return <Navigate to="/login" replace />;
+  return children;
+}
+
 function App() {
   return (
     <Elements stripe={stripePromise}>
@@ -43,20 +53,20 @@ function App() {
         <Route path="/" element={<Header />} />
         {/* Clean law-firm URLs. The old /admin, /admin2... paths still
             work: they redirect here so bookmarks and old links keep working. */}
-        <Route path="/cassation-memos" element={<Admin />} />
-        <Route path="/cassation-memos/:id" element={<Admin />} />
-        <Route path="/cassation-judgments" element={<Admin2 />} />
-        <Route path="/cassation-judgments/:id" element={<Admin2 />} />
-        <Route path="/archive" element={<Admin3 />} />
-        <Route path="/archive/:id" element={<Admin3 />} />
-        <Route path="/cases-register" element={<Admin4 />} />
-        <Route path="/cases-register/:id" element={<Admin4 />} />
-        <Route path="/hearings-schedule" element={<Admin5 />} />
-        <Route path="/hearings-schedule/:id" element={<Admin5 />} />
-        <Route path="/clients-register" element={<Admin6 />} />
-        <Route path="/clients-register/:id" element={<Admin6 />} />
-        <Route path="/powers-of-attorney" element={<Admin7 />} />
-        <Route path="/powers-of-attorney/:id" element={<Admin7 />} />
+        <Route path="/cassation-memos" element={<RequireAuth><Admin /></RequireAuth>} />
+        <Route path="/cassation-memos/:id" element={<RequireAuth><Admin /></RequireAuth>} />
+        <Route path="/cassation-judgments" element={<RequireAuth><Admin2 /></RequireAuth>} />
+        <Route path="/cassation-judgments/:id" element={<RequireAuth><Admin2 /></RequireAuth>} />
+        <Route path="/archive" element={<RequireAuth><Admin3 /></RequireAuth>} />
+        <Route path="/archive/:id" element={<RequireAuth><Admin3 /></RequireAuth>} />
+        <Route path="/cases-register" element={<RequireAuth><Admin4 /></RequireAuth>} />
+        <Route path="/cases-register/:id" element={<RequireAuth><Admin4 /></RequireAuth>} />
+        <Route path="/hearings-schedule" element={<RequireAuth><Admin5 /></RequireAuth>} />
+        <Route path="/hearings-schedule/:id" element={<RequireAuth><Admin5 /></RequireAuth>} />
+        <Route path="/clients-register" element={<RequireAuth><Admin6 /></RequireAuth>} />
+        <Route path="/clients-register/:id" element={<RequireAuth><Admin6 /></RequireAuth>} />
+        <Route path="/powers-of-attorney" element={<RequireAuth><Admin7 /></RequireAuth>} />
+        <Route path="/powers-of-attorney/:id" element={<RequireAuth><Admin7 /></RequireAuth>} />
         <Route path="/admin" element={<Navigate to="/cassation-memos" replace />} />
         <Route path="/admin/:id" element={<Navigate to="/cassation-memos" replace />} />
         <Route path="/admin2" element={<Navigate to="/cassation-judgments" replace />} />
@@ -91,10 +101,10 @@ function App() {
         <Route path="/shopLogin" element={<LoginCarsShop />} />
         <Route path="/register" element={<Register />} />
         <Route path="/payment" element={<Payment />} />
-        <Route path="/add-file" element={<Dashboard />} />
-        <Route path="/add-file/:id" element={<Dashboard />} />
+        <Route path="/add-file" element={<RequireAuth><Dashboard /></RequireAuth>} />
+        <Route path="/add-file/:id" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/dashboard" element={<Navigate to="/add-file" replace />} />
-        <Route path="/dashboard/:id" element={<Dashboard />} />
+        <Route path="/dashboard/:id" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/mycart" element={<Cart />} />
         <Route path="/*" element={<Notfound />} />
       </Routes>

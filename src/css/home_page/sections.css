@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Hesham Sultan — homepage sections (About / Practice areas / Stats /
+   Latest / Testimonials / Booking / FAQ / Contact).
+   All new-section styles live here; theme.css is owned by another task.
+   Uses the design-system tokens from theme.css (--navy, --gold, ...).
+   ========================================================================== */
+
+.hs-section {
+  padding: 64px 0;
+  background: var(--bg, #f5f6f9);
+}
+
+.hs-section-head {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 40px;
+  padding: 0 16px;
+}
+
+.hs-section-title {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 800;
+  color: var(--navy, #0e1e3a);
+  margin: 0 0 12px;
+}
+
+.hs-section-title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 4px;
+  background: var(--gold, #c9a227);
+}
+
+.hs-section-subtitle {
+  color: var(--muted, #5b6577);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.hs-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.hs-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.hs-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.hs-card {
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e6e8ef);
+  border-radius: var(--radius-lg, 20px);
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(14, 30, 58, 0.06));
+  padding: 28px 24px;
+}
+
+.hs-card-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy, #0e1e3a);
+  background: var(--gold-soft, #faf3dd);
+  margin-bottom: 16px;
+}
+
+.hs-card-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--navy, #0e1e3a);
+  margin: 0 0 8px;
+}
+
+.hs-card-text {
+  color: var(--muted, #5b6577);
+  line-height: 1.8;
+  margin: 0;
+}
+
+.hs-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted, #5b6577);
+  font-size: 0.92rem;
+  margin: 12px 0 0;
+}
+
+.hs-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.hs-card-link:hover {
+  color: var(--gold-dark, #9a7b14);
+  text-decoration: underline;
+}
+
+.hs-badge {
+  display: inline-block;
+  background: var(--navy, #0e1e3a);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.hs-center {
+  text-align: center;
+  margin-top: 32px;
+}
+
+.hs-empty {
+  text-align: center;
+  color: var(--muted, #5b6577);
+  padding: 24px 0;
+  margin: 0;
+}
+
+/* Buttons (scoped to these sections) */
+.hs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.hs-btn:hover {
+  transform: translateY(-2px);
+}
+
+.hs-btn-gold {
+  background: var(--gold, #c9a227);
+  color: var(--navy, #0e1e3a);
+}
+
+.hs-btn-gold:hover {
+  background: var(--gold-2, #e3b93c);
+}
+
+.hs-btn-navy {
+  background: var(--navy, #0e1e3a);
+  color: #fff;
+}
+
+.hs-btn-navy:hover {
+  background: var(--navy-3, #1e3a6e);
+}
+
+.hs-btn-outline {
+  background: transparent;
+  color: var(--navy, #0e1e3a);
+  border-color: var(--navy, #0e1e3a);
+}
+
+.hs-btn-outline:hover {
+  background: var(--navy, #0e1e3a);
+  color: #fff;
+}
+
+.hs-btn-whatsapp {
+  background: #25d366;
+  color: #fff;
+  width: 100%;
+}
+
+.hs-btn-whatsapp:hover {
+  background: #1fb857;
+}
+
+.hs-link {
+  color: var(--gold-dark, #9a7b14);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hs-link:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ About */
+.hs-about {
+  background: var(--surface, #fff);
+}
+
+.hs-about-inner {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.hs-about-inner .hs-section-head {
+  text-align: right;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.hs-about-inner .hs-section-title::after {
+  margin: 14px 0 0;
+}
+
+.hs-about-badge {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold, #c9a227);
+  background: var(--navy, #0e1e3a);
+  box-shadow: var(--shadow, 0 10px 30px rgba(14, 30, 58, 0.09));
+}
+
+.hs-about-text {
+  color: var(--ink, #1c2433);
+  line-height: 2;
+  margin: 0 0 14px;
+}
+
+.hs-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ------------------------------------------------------------------ Stats */
+.hs-stats {
+  background: var(--navy, #0e1e3a);
+  padding: 48px 0;
+}
+
+.hs-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  text-align: center;
+}
+
+.hs-stat-value {
+  display: block;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 900;
+  color: var(--gold-2, #e3b93c);
+  line-height: 1.2;
+}
+
+.hs-stat-label {
+  display: block;
+  color: #fff;
+  font-size: 1rem;
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------------ Testimonials */
+.hs-testimonials {
+  background: var(--surface, #fff);
+}
+
+.hs-quote {
+  display: flex;
+  flex-direction: column;
+}
+
+.hs-quote-text {
+  font-size: 1.08rem;
+  line-height: 1.9;
+  color: var(--ink, #1c2433);
+  margin: 0 0 16px;
+}
+
+.hs-quote-author {
+  margin-top: auto;
+  color: var(--gold-dark, #9a7b14);
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------------- Booking */
+.hs-booking {
+  background: var(--gold-soft, #faf3dd);
+}
+
+.hs-form {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e6e8ef);
+  border-radius: var(--radius-lg, 20px);
+  box-shadow: var(--shadow, 0 10px 30px rgba(14, 30, 58, 0.09));
+  padding: 32px 28px;
+}
+
+.hs-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.hs-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.hs-field-label {
+  display: block;
+  font-weight: 700;
+  color: var(--navy, #0e1e3a);
+  margin-bottom: 8px;
+}
+
+.hs-field input,
+.hs-field select,
+.hs-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2, #d7dbe5);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--ink, #1c2433);
+  background: var(--surface, #fff);
+  box-sizing: border-box;
+}
+
+.hs-field textarea {
+  resize: vertical;
+}
+
+.hs-field input:focus,
+.hs-field select:focus,
+.hs-field textarea:focus {
+  outline: none;
+  border-color: var(--gold, #c9a227);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.2);
+}
+
+.hs-form-error {
+  color: #b3261e;
+  font-weight: 700;
+  margin: 0 0 16px;
+}
+
+/* --------------------------------------------------------------------- FAQ */
+.hs-faq {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.hs-faq-item {
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #e6e8ef);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.hs-faq-q {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--navy, #0e1e3a);
+  text-align: right;
+}
+
+.hs-faq-chevron {
+  flex: none;
+  transition: transform 0.2s ease;
+  /* Chevron points left (RTL "forward"); rotate it down when open. */
+  transform: rotate(-90deg);
+}
+
+.hs-faq-item.is-open .hs-faq-chevron {
+  transform: rotate(0deg);
+}
+
+.hs-faq-a {
+  padding: 0 20px 20px;
+  margin: 0;
+  color: var(--muted, #5b6577);
+  line-height: 1.9;
+}
+
+/* ----------------------------------------------------------------- Contact */
+.hs-contact {
+  background: var(--surface, #fff);
+}
+
+.hs-contact-card {
+  text-align: center;
+}
+
+.hs-contact-card .hs-card-icon {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --------------------------------------------------------------- Responsive */
+@media (max-width: 992px) {
+  .hs-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hs-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hs-section {
+    padding: 48px 0;
+  }
+
+  .hs-grid-3,
+  .hs-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .hs-about-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hs-about-inner .hs-section-head {
+    text-align: center;
+  }
+
+  .hs-about-inner .hs-section-title::after {
+    margin: 14px auto 0;
+  }
+
+  .hs-about-actions {
+    justify-content: center;
+  }
+
+  .hs-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .hs-form {
+    padding: 24px 18px;
+  }
+
+  .hs-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

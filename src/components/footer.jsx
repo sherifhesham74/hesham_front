@@ -1,6 +1,7 @@
 import React from "react";
 import "../css/Footer.css";
 import { ChevronIcon, PinIcon, PhoneIcon, FacebookIcon } from "./icons";
+import PhoneChooser from "./PhoneChooser";
 const Footer = () => {
   return (
     <footer class="section">
@@ -42,7 +43,9 @@ const Footer = () => {
               <PinIcon size={18} /> مساكن حجازي - امام محكمة شبرا الخيمة
             </p>
             <p class="mb-2">
-              <PhoneIcon size={18} /> +(20) 01000192918
+              <PhoneChooser className="phone-chooser__footer-btn">
+                <PhoneIcon size={18} /> +(20) 01000192918
+              </PhoneChooser>
             </p>
           </div>
           <div class="col-lg-3 col-md-6 mb-5 footer-head">
