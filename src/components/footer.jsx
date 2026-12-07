@@ -31,7 +31,7 @@ const Footer = () => {
           <div class="col-lg-3 col-md-6 mb-5 footer-head">
             <h4 class="text-uppercase text-light mb-4">معلومات</h4>
             <p class="mb-2">
-              <PinIcon size={18} /> 469V+5P6 - بيتزا الأمير، أمام المحكمة، شبرا الخيمة 1، القليوبية 6210203
+              <PinIcon size={18} /> أمام محكمة شبرا الخيمة، شبرا الخيمة 1، القليوبية 6210203
             </p>
             <p class="mb-2">
               <PhoneChooser className="phone-chooser__footer-btn">

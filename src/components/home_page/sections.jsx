@@ -25,7 +25,7 @@ import {
 
 const WHATSAPP_NUMBER = "201000192918";
 const PHONE_DISPLAY = "01000192918";
-const OFFICE_ADDRESS = "469V+5P6 - بيتزا الأمير، أمام المحكمة، شبرا الخيمة 1، القليوبية 6210203";
+const OFFICE_ADDRESS = "أمام محكمة شبرا الخيمة، شبرا الخيمة 1، القليوبية 6210203";
 const MAPS_URL = "https://maps.app.goo.gl/MmNmMus1UhuDTT8b8";
 
 function SectionHead({ title, subtitle }) {
