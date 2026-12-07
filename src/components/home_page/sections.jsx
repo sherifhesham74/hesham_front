@@ -25,9 +25,9 @@ import {
 
 const WHATSAPP_NUMBER = "201000192918";
 const PHONE_DISPLAY = "01000192918";
-const OFFICE_ADDRESS = "مساكن حجازي - أمام محكمة شبرا الخيمة";
+const OFFICE_ADDRESS = "469V+5P6 - بيتزا الأمير، أمام المحكمة، شبرا الخيمة 1، القليوبية 6210203";
 const MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%A7%D9%83%D9%86+%D8%AD%D8%AC%D8%A7%D8%B2%D9%8A+%D8%A3%D9%85%D8%A7%D9%85+%D9%85%D8%AD%D9%83%D9%85%D8%A9+%D8%B4%D8%A8%D8%B1%D8%A7+%D8%A7%D9%84%D8%AE%D9%8A%D9%85%D8%A9";
+  "https://www.google.com/maps/search/?api=1&query=30.1179125%2C31.2442656";
 
 function SectionHead({ title, subtitle }) {
   return (
